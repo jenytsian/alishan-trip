@@ -7,228 +7,172 @@
 :root{
   --bg:#f6f5f1; --card:#ffffff; --ink:#1f2421; --muted:#5d665f; --line:#dedbd2;
   --accent:#2f6b4f; --accent-soft:#e3efe8; --warn:#9a4b12; --warn-soft:#fbeee2;
-  --d1:#2f6b4f; --d2:#2b5d9c; --d3:#a0521c; --todo:#8a6d00;
+  --sel:#fff6d6; --sel-line:#c99a06; --todo:#8a6d00; --danger:#b3261e; --danger-soft:#fde8e6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#151816; --card:#1e2320; --ink:#e8ebe8; --muted:#a3aca5; --line:#333a35;
     --accent:#7cc19d; --accent-soft:#22352b; --warn:#f0a36b; --warn-soft:#3a2a1d;
-    --d1:#7cc19d; --d2:#8cb6ee; --d3:#f0a36b; --todo:#e6c75a;
+    --sel:#3a3318; --sel-line:#e6c75a; --todo:#e6c75a; --danger:#ff8a80; --danger-soft:#3d1f1c;
   }
 }
 :root[data-theme="dark"]{
   --bg:#151816; --card:#1e2320; --ink:#e8ebe8; --muted:#a3aca5; --line:#333a35;
   --accent:#7cc19d; --accent-soft:#22352b; --warn:#f0a36b; --warn-soft:#3a2a1d;
-  --d1:#7cc19d; --d2:#8cb6ee; --d3:#f0a36b; --todo:#e6c75a;
+  --sel:#3a3318; --sel-line:#e6c75a; --todo:#e6c75a; --danger:#ff8a80; --danger-soft:#3d1f1c;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
 a{color:var(--accent)}
-body{overflow-wrap:anywhere}
 code{word-break:break-all}
-.wrap > *{max-width:100%}
-.wrap{max-width:920px;margin:0 auto;padding:16px}
-h1{font-size:1.5rem;margin:.2em 0 .1em}
-h2{font-size:1.25rem;margin:1.8em 0 .6em;padding-top:.4em;border-top:1px solid var(--line)}
-h3{font-size:1.05rem;margin:1.2em 0 .4em}
-.sub{color:var(--muted);font-size:.92rem;margin:0}
-.verdict{background:var(--accent-soft);border-left:5px solid var(--accent);padding:12px 14px;border-radius:8px;margin:14px 0;font-size:1.05rem}
-.verdict b{color:var(--accent)}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-nav.toc a{font-size:.88rem;padding:4px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.tabs button{font:inherit;font-size:.95rem;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tabs button[aria-pressed="true"]{color:#10201a}}
-:root[data-theme="dark"] .tabs button[aria-pressed="true"]{color:#10201a}
-table{border-collapse:collapse;width:100%}
-td,th{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--line)}
-td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);width:6.6em}
-.tag{display:inline-block;font-size:.75rem;padding:0 7px;border-radius:6px;margin-right:4px;border:1px solid currentColor}
-.tag.d1{color:var(--d1)} .tag.d2{color:var(--d2)} .tag.d3{color:var(--d3)}
-.tbd{color:var(--todo);font-weight:600}
-.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:.95rem}
-#map{width:100%;height:440px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:12px}
-@media (max-width:600px){#map{height:360px}}
-.keyrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.keyrow input{flex:1 1 220px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-.keyrow button,.btn{font:inherit;font-size:.92rem;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button{font:inherit;cursor:pointer}
+.btn{font-size:.9rem;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff}
 .btn.ghost{background:transparent;color:var(--accent)}
-.legend{font-size:.85rem;color:var(--muted)}
-.legend span{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin:0 4px 0 10px}
-.spot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
-.spot h3{margin:0 0 4px}
-.spot .meta{font-size:.85rem;color:var(--muted)}
-.spot ul{margin:.3em 0 .4em;padding-left:1.2em}
-.spot li{margin:.15em 0}
+.tbd{color:var(--todo);font-weight:600}
+.small,small{font-size:.82rem;color:var(--muted)}
 .src{font-size:.78rem}
-details summary{cursor:pointer;font-weight:600}
+
+/* ---------- 頂端 ---------- */
+header.top{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+header.top h1{font-size:1.05rem;margin:0;white-space:nowrap}
+header.top .next{flex:1;min-width:0;font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .next b{color:var(--accent)}
+header.top .acts{display:flex;gap:6px;flex:none}
+header.top .acts button{font-size:.85rem;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+
+/* ---------- 主畫面：左清單 右地圖 ---------- */
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header.top{flex:none}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:40% 60%}
+.listcol{overflow-y:auto;border-right:1px solid var(--line);padding:10px 14px 40px}
+.mapcol{display:flex;flex-direction:column;min-height:0}
+#mapFrame{flex:1;min-height:0;width:100%;border:0;background:var(--card)}
+.navbtn{margin:8px 0}
+.navbtn .btn,.dirbody .btn{display:inline-block;text-decoration:none}
+.dirbox{border-top:1px solid var(--line);background:var(--card);max-height:38%;display:flex;flex-direction:column}
+.dirbox summary{padding:8px 14px;font-weight:600;cursor:pointer;font-size:.92rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dirbox summary .modes{margin-left:auto}
+.dirbody{overflow:auto;padding:0 14px 10px}
+#dirPanel{background:#fff;color:#111;border-radius:8px;font-size:.88rem}
+#dirPanel:empty{display:none}
+#dirPanel a{color:#1a5c3e}
+.modes{display:inline-flex;gap:4px}
+.modes button{font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+@media (max-width:860px){
+  body{display:block;height:auto}
+  .app{display:flex;flex-direction:column;height:auto}
+  .mapcol{order:-1;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .dirbox summary{padding:6px 12px}
+  #mapFrame{flex:none;height:40vh}
+  .dirbox{max-height:none}
+  .dirbody{max-height:22vh}
+  .listcol{border-right:0;overflow:visible}
+  header.top .next{display:none}
+}
+
+/* ---------- 清單 ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.tabs button{font-size:.9rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dayhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.dayhead input{font:inherit;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.linkbtn{font-size:.82rem;background:none;border:0;color:var(--accent);text-decoration:underline;padding:0}
+ol.items{list-style:none;padding:0;margin:0}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;margin:7px 0}
+.item.m-walk{border-left-color:#2f7d4f}.item.m-drive{border-left-color:#d0451b}.item.m-rail{border-left-color:#6b3fa0}
+.item.sel{background:var(--sel);border-color:var(--sel-line);box-shadow:0 0 0 1px var(--sel-line)}
+.item > button.head{display:grid;grid-template-columns:5.6em 1fr;gap:4px 10px;width:100%;text-align:left;background:none;border:0;padding:9px 12px;color:inherit}
+.head .time{font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem}
+.head .time small{display:block;font-weight:400}
+.head .name{font-weight:700}
+.head .how{font-size:.84rem;color:var(--muted)}
+.mode{font-size:.72rem;padding:1px 6px;border-radius:5px;color:#fff;font-weight:600;white-space:nowrap;margin-right:4px}
+.mode.walk{background:#2f7d4f}.mode.drive{background:#d0451b}.mode.rail{background:#6b3fa0}
+.warn-tag{display:inline-block;font-size:.72rem;font-weight:700;color:var(--danger);background:var(--danger-soft);border:1px solid var(--danger);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.detail{padding:0 12px 12px 12px;border-top:1px dashed var(--line);font-size:.9rem}
+.detail h4{font-size:.88rem;margin:10px 0 3px}
+.detail ul{margin:.2em 0;padding-left:1.2em}
+.detail li{margin:.15em 0}
+.railnote{background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:6px 0}
+.closure{background:var(--danger-soft);border-left:4px solid var(--danger);border-radius:6px;padding:6px 10px;margin:8px 0}
+.closure b.t{color:var(--danger)}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0}
+.ctrl input{font:inherit;font-size:.88rem;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ctrl input[type=number]{width:4.5em}
+
+/* ---------- 更多 抽屜 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:51;overflow-y:auto;padding:0 16px 40px;box-shadow:-4px 0 18px rgba(0,0,0,.2)}
+.drawer-head{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);z-index:1}
+.drawer-head b{flex:1}
+.drawer nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.drawer nav a{font-size:.84rem;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card)}
+.drawer h2{font-size:1.1rem;margin:1.4em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+.drawer h3{font-size:1rem;margin:1em 0 .3em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;margin:8px 0}
+.drawer table{border-collapse:collapse;width:100%}
+.drawer td,.drawer th{text-align:left;vertical-align:top;padding:6px 5px;border-bottom:1px solid var(--line)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+ul.tight{padding-left:1.2em;margin:.3em 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .todo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 .todo input{margin-top:5px;width:18px;height:18px;flex:none}
 .todo .when{font-weight:700;color:var(--accent);margin-right:6px}
 .todo label.done .txt{text-decoration:line-through;color:var(--muted)}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-ul.tight{padding-left:1.2em;margin:.3em 0}
-small,.small{font-size:.82rem;color:var(--muted)}
-.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.scroll{overflow-x:auto}
-.legs{list-style:none;padding:0;margin:8px 0}
-.leg{display:grid;grid-template-columns:6.2em 1fr;gap:8px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
-.leg-walk{border-left-color:#2f7d4f}.leg-drive{border-left-color:#d0451b}.leg-rail{border-left-color:#6b3fa0}
-.leg-time{font-variant-numeric:tabular-nums;font-size:.95rem}
-.leg-title{font-weight:600}
-.mode{font-size:.75rem;padding:1px 7px;border-radius:6px;color:#fff;font-weight:600;white-space:nowrap}
-.m-walk{background:#2f7d4f}.m-drive{background:#d0451b}.m-rail{background:#6b3fa0}
-.railnote{background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:.93rem}
-.leg-ctrl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:6px 0;font-size:.9rem}
-.leg-ctrl input{font:inherit;font-size:.9rem;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.leg-ctrl input[type=number]{width:4.5em}
-.leg-act{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.92rem}
-.leg-act .btn{padding:4px 12px}
-.linkbtn{font:inherit;font-size:.82rem;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:520px){.leg{grid-template-columns:1fr}}
-.plan-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 4px}
-.plan-head input{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.legfocus-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.modes{display:inline-flex;gap:4px}
-.modes button{font:inherit;font-size:.88rem;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-#dirPanel{background:#fff;color:#111;border-radius:8px;max-height:420px;overflow:auto;padding:4px 8px;font-size:.9rem}
-#dirPanel:empty{display:none}
-#dirPanel a{color:#1a5c3e}
-footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
+.notice{border-left:4px solid var(--danger);background:var(--card);border-radius:8px;padding:8px 12px;margin:8px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.notice.ok{border-left-color:var(--accent)}
+.notice .meta{font-size:.8rem;color:var(--muted)}
+
+[hidden]{display:none !important}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-<p class="sub">2027/1/18（一）– 1/20（三）・四人・住萬國別館兩晚・哥哥開車接送</p>
-<h1>阿里山三天兩夜</h1>
-<div class="verdict">
-三天行程已重排（姊妹潭、塔山步道移到第一天），接下來最重要的是 <b>2027 年 1 月 5 日（二）06:00 搶 1/19 祝山線觀日車票</b>；在那之前先訂好萬國別館、問清楚停車與觀星導覽。
-</div>
-<nav class="toc">
-  <a href="#plan">逐日時間表</a><a href="#map-sec">地圖</a><a href="#spots">景點提醒</a><a href="#todo">訂票／待辦</a><a href="#tips">提醒事項</a><a href="#driver">給哥哥</a><a href="#budget">預算</a><a href="#pack">打包</a><a href="#links">官方連結</a>
-</nav>
-<p class="small">資料查詢日期：2026/12/11–12/12。標示 <span class="tbd">待確認</span> 的項目是查不到官方資訊或 2027 年尚未公布，請出發前再確認。</p>
-
-<!-- ============ 逐日時間表 ============ -->
-<h2 id="plan">逐日時間表</h2>
-<div class="tabs" id="planTabs" role="group" aria-label="選擇天數">
-  <button data-day="1" aria-pressed="true">Day 1｜1/18（一）</button>
-  <button data-day="2" aria-pressed="false">Day 2｜1/19（二）</button>
-  <button data-day="3" aria-pressed="false">Day 3｜1/20（三）</button>
-</div>
-
-<div class="card dayplan" data-day="1">
-<h3>Day 1｜開車上山 → 沼平 → 塔山步道 → 姊妹潭 → 夕陽</h3>
-<table>
-<tr><td class="t">約 07:00</td><td>哥哥從台中清水／沙鹿出發（國道 → 台18線）。車程約 3–3.5 小時是<b>估算</b>：林業保育署寫從國道交流道沿台18線「不到兩小時」到 88.2K，加上清水到嘉義段。<span class="tbd">出發時間待和哥哥確認</span></td></tr>
-<tr><td class="t">約 10:30</td><td>抵達阿里山森林遊樂區收費口（買門票、停車費）→ 萬國別館寄放行李。入住時間、車要停哪裡 <span class="tbd">待向萬國別館確認</span></td></tr>
-<tr><td class="t">10:45–11:45</td><td>阿里山車站周邊商店街<b>早一點吃午餐</b>，避開中午人潮。</td></tr>
-<tr><td class="t">11:45–12:15</td><td>到阿里山車站確認／領取隔天祝山線紙本車票（網路訂的支線車票要領紙本，見「訂票」）。</td></tr>
-<tr><td class="t">12:15–12:45</td><td>搭沼平線（約 6 分鐘）或步行到沼平車站，逛沼平公園。</td></tr>
-<tr><td class="t">12:45–14:45</td><td>塔山步道開放路段（0K–2K 木平台，前 2K 與眠月線共線），到 2K 平台就<b>原路折返</b>。不走鐵軌、不進封閉區。</td></tr>
-<tr><td class="t">14:45–15:30</td><td>從妹潭附近出步道，順遊<b>姊妹潭</b>（原本第二天的景點，移到今天）。</td></tr>
-<tr><td class="t">16:30</td><td>官方 16:30 公告隔天祝山線發車時間（網訂系統、阿里山車站、大門口、旅客中心）。記下時間、設好鬧鐘。</td></tr>
-<tr><td class="t">16:45–17:40</td><td>沼平／車站周邊看晚霞。日落約 17:34（計算值）。</td></tr>
-<tr><td class="t">18:00–19:30</td><td>晚餐，早點回萬國別館洗澡休息。</td></tr>
-</table>
-</div>
-
-<div class="card dayplan" data-day="2" hidden>
-<h3>Day 2｜祝山線日出 → 水山巨木 → 巨木群棧道 → 神木線 → 觀星</h3>
-<table>
-<tr><td class="t">依前一天公告</td><td>起床，穿最保暖的一套，步行到阿里山車站搭祝山線（阿里山 → 祝山），下車後步行到小笠原山觀景台。</td></tr>
-<tr><td class="t">約 06:41–07:05</td><td>日出。天文計算的日出約 06:41；太陽要越過玉山山脈才看得到，實際會晚一點（參考：官方預估 2027/1/1 阿里山日出約 07:05）。</td></tr>
-<tr><td class="t">約 07:30–08:30</td><td>搭祝山線回程（或依現場開放步道走回），回萬國別館吃早餐、補眠。</td></tr>
-<tr><td class="t">09:30–11:30</td><td>沼平 → 沿祝山林道約 15 分鐘到水山療癒步道 → 水山巨木（步道單程約 863 公尺，來回約 1 小時，加上往返入口時間）。</td></tr>
-<tr><td class="t">11:30–12:30</td><td>走到受鎮宮／香林一帶午餐、休息。</td></tr>
-<tr><td class="t">12:30–15:00</td><td>香林神木 → 樹靈塔 → 慈雲寺 → 巨木群棧道 → 神木車站。部分路段有階梯和坡道。</td></tr>
-<tr><td class="t">15:00–15:15</td><td>搭神木線（約 7 分鐘）回阿里山車站。班次 <span class="tbd">待查 2027 時刻</span></td></tr>
-<tr><td class="t">15:15–17:00</td><td>阿里山郵局（全台海拔最高郵局）、商店街、咖啡、伴手禮。</td></tr>
-<tr><td class="t">18:00–19:00</td><td>晚餐。</td></tr>
-<tr><td class="t">約 19:30–21:00</td><td>觀星導覽（如果有報到）。報名方式與是否出團 <span class="tbd">待確認</span>，見「提醒事項」。天候不佳就早睡。</td></tr>
-</table>
-<p class="note">這天清晨很早起、晚上又觀星，下午記得回房間休息一下，不要硬排。</p>
-</div>
-
-<div class="card dayplan" data-day="3" hidden>
-<h3>Day 3｜退房 → 哥哥接 → 奮起湖 → 回台中</h3>
-<table>
-<tr><td class="t">08:00–09:30</td><td>早餐、慢慢收行李、退房（退房時間 <span class="tbd">待確認</span>）。</td></tr>
-<tr><td class="t"><span class="tbd">待和哥哥確認</span></td><td>哥哥到萬國別館接人（若他也是清晨從台中出發，約 10:30 到）。等待時可寄放行李、在車站周邊散步。</td></tr>
-<tr><td class="t">接到後約 1 小時</td><td>開車下山往奮起湖（台18線 → 縣道169線）。車程是<b>估算</b>，<span class="tbd">待用 Google Maps 確認</span>。</td></tr>
-<tr><td class="t">約 2.5 小時</td><td>奮起湖老街：鐵路便當、甜甜圈、愛玉、老火車頭庫房。停第一／第二停車場（每半小時 20 元）。</td></tr>
-<tr><td class="t">約 14:30</td><td>從奮起湖出發回台中清水／沙鹿（約 3 小時，<b>估算</b>）。山路天黑前下山比較安全。</td></tr>
-</table>
-</div>
-
-<!-- ============ 地圖 ============ -->
-<h2 id="map-sec">地圖與「怎麼走」</h2>
-<p class="small">選一天 → 下方會依行程順序列出每一段「從 A 到 B 怎麼走」。出發時間和停留時間都可以改，後面每一段會自動往後推。點某一段的「看路線」，地圖會畫出那一段，並在地圖下方顯示逐步指引（需要 API key）。</p>
-<div class="tabs" id="mapTabs" role="group" aria-label="選擇天數">
-  <button data-day="1" aria-pressed="true">Day 1｜1/18</button>
-  <button data-day="2" aria-pressed="false">Day 2｜1/19</button>
-  <button data-day="3" aria-pressed="false">Day 3｜1/20</button>
-  <button data-day="0" aria-pressed="false">全部景點</button>
-</div>
-<div id="map">貼上你的 Google Maps API key 後會在這裡顯示地圖。<br>沒有 key 也能用：下方逐段時間表和每段的「在 Google Maps 開啟導航」連結都可以直接用。</div>
-<p class="legend">路線：<span style="border-color:#d0451b"></span>開車<span style="border-color:#2f7d4f;border-top-style:dashed"></span>步行<span style="border-color:#6b3fa0;border-top-style:dotted"></span>林鐵（起訖站示意折線）</p>
-<div class="keyrow">
-  <input id="keyInput" type="password" autocomplete="off" placeholder="貼上 Google Maps API key（只存在你這台瀏覽器）" aria-label="Google Maps API key">
-  <button id="keySave">載入地圖</button>
-  <button id="keyClear" class="btn ghost">清除 key</button>
-</div>
-<p class="small" id="mapStatus"></p>
-
-<div id="legFocus" class="card" hidden>
-  <div class="legfocus-head">
-    <b id="legFocusTitle"></b>
-    <span class="modes" id="legModes" role="group" aria-label="交通方式">
-      <button type="button" data-mode="WALKING">步行</button>
-      <button type="button" data-mode="DRIVING">開車</button>
-    </span>
-    <button type="button" class="btn ghost" id="legBack">回到全天總覽</button>
+<header class="top">
+  <h1>阿里山 1/18–1/20</h1>
+  <div class="next">下一步：<b>2027/1/5（二）06:00 搶 1/19 祝山線</b>・有 4 項整修／施工管制會影響行程（☰ 更多 → 最新公告）</div>
+  <div class="acts">
+    <button type="button" id="openMore">☰ 更多</button>
   </div>
-  <p id="legFocusSummary" class="small"></p>
-  <div id="dirPanel"></div>
+</header>
+
+<div class="app">
+  <section class="listcol" aria-label="行程清單">
+    <div class="tabs" id="dayTabs" role="group" aria-label="選擇天數">
+      <button data-day="1" aria-pressed="true">Day 1｜1/18（一）</button>
+      <button data-day="2" aria-pressed="false">Day 2｜1/19（二）</button>
+      <button data-day="3" aria-pressed="false">Day 3｜1/20（三）</button>
+    </div>
+    <div class="dayhead"><span id="dayTitle"></span></div>
+    <ol class="items" id="items"></ol>
+    <p class="small">時間照行程排定，車程與步行時間是預估；小火車依當日公告。點任一項，右邊地圖會顯示 Google 的路線。座標來自 OpenStreetMap。</p>
+  </section>
+
+  <section class="mapcol" aria-label="地圖">
+    <iframe id="mapFrame" title="Google 地圖路線" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <details class="dirbox" id="dirBox" open>
+      <summary><span id="dirTitle">路線</span></summary>
+      <div class="dirbody" id="dirBody"></div>
+    </details>
+  </section>
 </div>
 
-<div id="planner">
-  <div class="plan-head">
-    <label>當天第一段出發 <input type="time" id="dayStart"></label>
-    <button type="button" class="btn ghost" id="planReset">恢復預設時間</button>
-  </div>
-  <p class="small" id="planNote"></p>
-  <ol id="legList" class="legs"></ol>
-</div>
+<!-- ============ 更多 抽屜 ============ -->
+<div class="overlay" id="moreOverlay" hidden></div>
+<aside class="drawer" id="more" hidden aria-label="更多資訊">
+  <div class="drawer-head"><b>更多資訊</b><button type="button" class="btn ghost" id="closeMore">關閉 ✕</button></div>
+  <nav><a href="#notices">最新公告</a><a href="#todo">搶票／待辦</a><a href="#tips">提醒事項</a><a href="#driver">給哥哥</a><a href="#budget">預算</a><a href="#pack">打包</a><a href="#links">官方連結</a></nav>
+  <p class="small">資料查詢日期：2026/12/11–12/12。標示 <span class="tbd">待確認</span> 的是查不到官方資訊或 2027 年尚未公布。</p>
 
-<details class="card">
-<summary>怎麼申請 API key？會不會花錢？</summary>
-<ol>
-<li>到 <a href="https://console.cloud.google.com/google/maps-apis/start" target="_blank" rel="noopener">Google Cloud Console（Maps Platform）</a> 建立專案，並綁定帳單帳戶（需要信用卡）。</li>
-<li>在「API 和服務」啟用 <b>Maps JavaScript API</b>（必要）和 <b>Directions API</b>（逐段路線、逐步指引需要）。主控台若顯示 Directions API 是 Legacy、新專案無法啟用，地圖和時間表仍可用，只是逐步指引會顯示失敗，改按每段的「在 Google Maps 開啟導航」。</li>
-<li>建立 API key，並在「金鑰限制」設定：應用程式限制選「網站（HTTP referrer）」，<b>建議建立一把只允許這個 github.io 網域使用的 key</b>（例如 <code>https://你的帳號.github.io/*</code>）；API 限制只勾上面兩個。這樣就算別人看到網址也拿不到可用的 key。</li>
-<li>費用：Google 從 2025/3/1 起改成「每個 SKU 每月免費額度」，Essentials 類（含 Dynamic Maps）每月 10,000 次免費；開車路段帶出發時間算車程屬於較進階的 SKU，免費額度較少（Pro 類每月 5,000 次）。四個人自己用遠遠用不到，<b>正常不會收費</b>，但建議在主控台設預算警示。<span class="src">來源：<a href="https://developers.google.com/maps/billing-and-pricing/march-2025" target="_blank" rel="noopener">Google 2025/3 計價變更</a>、<a href="https://developers.google.com/maps/billing-and-pricing/faq" target="_blank" rel="noopener">計價 FAQ</a>（查詢 2026/12/12）</span></li>
-</ol>
-<p class="small">key 只存在你這台裝置瀏覽器的 localStorage，不會寫進這個網頁檔案，也不會傳給其他看網頁的人。</p>
-</details>
+  <h2 id="notices">最新公告：整修／封閉／管制</h2>
+  <p class="small">查詢日期 2026/12/12。以林業保育署、林鐵處、阿里山國家風景區管理處、公路局公告為主，必要時參考新聞。出發前一週請再查一次。</p>
+  <div id="noticeList"></div>
 
-<!-- ============ 景點 ============ -->
-<h2 id="spots">景點與提醒</h2>
-<p class="small">每個景點：座標來自 OpenStreetMap（標「約」的是用附近地標推估）。「網友提醒」整理自部落格與新聞；來源在每點後面。</p>
-<div class="tabs" id="spotTabs" role="group" aria-label="景點篩選">
-  <button data-day="0" aria-pressed="true">全部</button>
-  <button data-day="1" aria-pressed="false">Day 1</button>
-  <button data-day="2" aria-pressed="false">Day 2</button>
-  <button data-day="3" aria-pressed="false">Day 3</button>
-</div>
-<div id="spotList"></div>
-
-<!-- ============ 待辦 ============ -->
 <h2 id="todo">訂票／待辦清單</h2>
 <p class="small">勾選狀態存在這台瀏覽器（localStorage）。<span id="todoCount"></span></p>
 <div class="card todo" id="todoList"></div>
@@ -277,11 +221,11 @@ footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
 <h3>萬國別館：位置與停車</h3>
 <ul class="tight">
 <li>在森林遊樂區內的旅館街，嘉義縣阿里山鄉中正村 45 號，走到阿里山車站約 5–10 分鐘。</li>
-<li>網友提到旅館有轉運站到旅館的接送，要先跟櫃台預約（你們自己開車，用不到）。</li>
-<li>網友提到設施較舊、<b>沒有電梯</b>，行李別帶太重。</li>
-<li>停車方式、停車費、能不能提早寄放行李、退房時間、四人房 <span class="tbd">都待打電話確認</span>（查不到官方網站）。</li>
+<li>網友 2026/3：門前有少量車位，滿了可停坡道下方路邊車格，住宿旅客免費。實際規定<span class="tbd">待向旅館確認</span>。</li>
+<li>沒有電梯；房間沒有暖氣但有電熱毯；熱水 16:00–隔天 09:00；早餐在合作餐廳。</li>
+<li>能不能提早寄放行李、退房時間、四人房價格 <span class="tbd">待打電話確認</span>。</li>
 </ul>
-<p class="src">來源：<a href="https://uptogo.com.tw/旅遊/萬國別館/" target="_blank" rel="noopener">uptogo 萬國別館</a>、<a href="https://travel.yam.com/article/127928" target="_blank" rel="noopener">蕃新聞 阿里山住宿13選</a></p>
+<p class="src">來源：<a href="https://tingandkao.com/alishan-wankou-hotel/" target="_blank" rel="noopener">Ting &amp; Kao 2026/3</a>、<a href="https://dancinglamb777.blogspot.com/2026/04/alishan-hotel.html" target="_blank" rel="noopener">跳舞羊 2026/4</a>、<a href="https://uptogo.com.tw/旅遊/萬國別館/" target="_blank" rel="noopener">uptogo</a></p>
 </div>
 
 <div class="card">
@@ -329,7 +273,7 @@ footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
 </div>
 
 <div class="card">
-<h3>台18線塞車與上山車程</h3>
+<h3>台18線塞車與上山車程（施工管制見「最新公告」）</h3>
 <ul class="tight">
 <li>官方：國道 3 號中埔交流道或國道 1 號嘉義交流道接台18線，到 88.2K（遊樂區）不到兩小時。</li>
 <li>易塞時段：花季（約 3–4 月）例假日 06:00–11:00 有小型車管制；1 月不在花季。週一上山、週三下山，都不是假日，<b>塞車機率低</b>。</li>
@@ -370,7 +314,7 @@ footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
 <div class="card scroll">
 <table>
 <tr><th>項目</th><th>計算方式</th><th class="num">四人合計</th></tr>
-<tr><td>萬國別館兩晚</td><td>兩間雙人房或一間四人房。<span class="tbd">沒查到實際房價</span>，沿用原草稿「每間每晚約 2,000–3,500」估算 × 2 間 × 2 晚</td><td class="num">8,000–14,000</td></tr>
+<tr><td>萬國別館兩晚</td><td>兩間雙人房：網友 2025/11 住過雙人房每晚 2,400 元含早，× 2 間 × 2 晚 ≈ 9,600；四人房價格<span class="tbd">待確認</span>。抓 8,000–14,000 估算</td><td class="num">8,000–14,000</td></tr>
 <tr><td>森林遊樂區門票</td><td>本國籍 200；有學生證 100</td><td class="num">400–800</td></tr>
 <tr><td>停車費</td><td>小客車 100／次；住宿與送人的收費方式待確認，抓 1–3 次</td><td class="num">100–300</td></tr>
 <tr><td>祝山線來回</td><td>150 × 2 × 4（學生／優待票價待確認）</td><td class="num">1,200</td></tr>
@@ -411,8 +355,8 @@ footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
 <li><a href="https://www.thb.gov.tw/" target="_blank" rel="noopener">交通部公路局</a>（台18線路況，或打 1968）</li>
 </ul></div>
 
-<footer>頁面資料查詢日期：2026/12/11–12/12。行程時間為規劃建議，實際以官方公告與現場狀況為準。</footer>
-</div>
+
+</aside>
 
 <script>
 (function(){
@@ -422,237 +366,302 @@ footer{margin:2em 0 1em;color:var(--muted);font-size:.85rem}
 function sget(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
 function sset(k,v){ try{ window.localStorage.setItem(k,v); return true; }catch(e){ return false; } }
 function sdel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 
-/* ---------- sources ---------- */
 var S = {
-  park:  {n:"台灣山林悠遊網", u:"https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001"},
+  park:  {n:"台灣山林悠遊網 遊樂區", u:"https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001"},
   rail:  {n:"林鐵處售票說明", u:"https://afrch.forest.gov.tw/0000270"},
   bunny: {n:"小兔小安 2026/11", u:"https://bunnyann.tw/alishango/"},
   fqh:   {n:"小兔小安 奮起湖 2026/8", u:"https://bunnyann.tw/bunnyann508/"},
-  fqhPark:{n:"阿里山管理處新聞稿", u:"https://media.taiwan.net.tw/od/21_ALI/%E5%A5%AE%E8%B5%B7%E6%B9%96%E3%80%81%E9%9A%99%E9%A0%82%E5%8F%8A%E9%9E%8D%E9%A0%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%94%B6%E8%B2%BB%E4%BD%9C%E6%A5%AD.pdf"},
+  fqhPark:{n:"阿里山管理處新聞稿 2024/12", u:"https://media.taiwan.net.tw/od/21_ALI/%E5%A5%AE%E8%B5%B7%E6%B9%96%E3%80%81%E9%9A%99%E9%A0%82%E5%8F%8A%E9%9E%8D%E9%A0%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%94%B6%E8%B2%BB%E4%BD%9C%E6%A5%AD.pdf"},
+  fqhFood:{n:"食尚玩家 奮起湖美食", u:"https://supertaste.tvbs.com.tw/pack/354014"},
   hike:  {n:"山林悠遊網公告 2026/6/25", u:"https://hike.taiwan.gov.tw/news_0_1.aspx?id=4832"},
   mianyue:{n:"蕃新聞 眠月線 2026/10", u:"https://travel.yam.com/article/141437"},
   tvbsNY:{n:"TVBS 2026/12/6", u:"https://news.tvbs.com.tw/life/4061343"},
   smileSun:{n:"微笑台灣 祝山觀日列車", u:"https://smiletaiwan.cw.com.tw/article/8872"},
+  yamSun:{n:"蕃新聞 阿里山日出景點 2024/12", u:"https://travel.yam.com/article/136420"},
+  guanri:{n:"林業保育署 觀日步道封閉公告", u:"https://www.forest.gov.tw/news/0079379"},
+  guanriUdn:{n:"聯合報 2026/10", u:"https://udn.com/news/story/7266/9797696"},
+  giantClose:{n:"山林悠遊網 巨木群棧道(1)封閉公告", u:"https://recreation.forest.gov.tw/News/News?id=20260112001"},
+  danny: {n:"Danny 阿里山行程 2026/11 更新", u:"https://dannypingu.com/2026/07/30/alishan-forest-recreation-area-itinerary-guide-2026/"},
   shuishan:{n:"微笑台灣 水山療癒步道", u:"https://smiletaiwan.cw.com.tw/article/8471"},
-  udnBlog:{n:"Kevin218 遊記", u:"https://blog.udn.com/Kevin218/177244570"},
+  shuishanOff:{n:"山林悠遊網 水山療癒步道", u:"https://recreation.forest.gov.tw/Trail/RT?tr_id=200"},
+  biji:  {n:"健行筆記 水山巨木步道", u:"https://hiking.biji.co/index.php?q=trail&act=detail&id=447"},
+  udnBlog:{n:"Kevin218 遊記（姊妹潭、神木）", u:"https://blog.udn.com/Kevin218/177244570"},
+  udnBlog2:{n:"Kevin218 遊記（慈雲寺、樹靈塔）", u:"https://blog.udn.com/Kevin218/177268243"},
+  ltnSister:{n:"自由時報 2026/7/24", u:"https://news.ltn.com.tw/news/ChiayiCounty/breakingnews/5515876"},
   dm:    {n:"遊樂區摺頁", u:"https://recreation.forest.gov.tw/Files/Forest/RA/DM/0500001/%E9%98%BF%E9%87%8C%E5%B1%B1%E5%9C%8B%E5%AE%B6%E6%A3%AE%E6%9E%97%E9%81%8A%E6%A8%82%E5%8D%80%E5%96%AE%E5%BC%B5%E6%91%BA%E9%A0%81.pdf"},
   yamHotel:{n:"蕃新聞 住宿13選", u:"https://travel.yam.com/article/127928"},
   uptogo:{n:"uptogo 萬國別館", u:"https://uptogo.com.tw/%E6%97%85%E9%81%8A/%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8/"},
+  tingkao:{n:"Ting & Kao 萬國別館 2026/3", u:"https://tingandkao.com/alishan-wankou-hotel/"},
+  lamb:  {n:"跳舞羊 萬國別館＋餐廳 2026/4", u:"https://dancinglamb777.blogspot.com/2026/04/alishan-hotel.html"},
+  tripadv:{n:"Tripadvisor 萬國別館", u:"https://www.tripadvisor.com.tw/Hotel_Review-g13792389-d4500620-Reviews-Wankou_Hotel-Alishan_Chiayi_County.html"},
   star:  {n:"蕃新聞 2026/12/4", u:"https://n.yam.com/Article/20261204301625"},
+  ltnStar:{n:"自由時報 觀星營", u:"https://news.ltn.com.tw/news/life/breakingnews/5662551"},
+  storm: {n:"風傳媒 阿里山賓館觀星", u:"https://www.storm.mg/article/11143068"},
   yamTop:{n:"蕃新聞 阿里山13景點", u:"https://travel.yam.com/article/123003"},
   crgis: {n:"中研院寺廟資料", u:"https://crgis.rchss.sinica.edu.tw/resources/data_download/temple_list/ChiayiCounty/56097fa97e23963f91cc5c719109"},
-  zhaoping:{n:"林鐵沼平線介紹", u:"https://n.yam.com/Article/20220210574552"}
+  ctripCiyun:{n:"攜程 慈雲寺", u:"https://gs.ctrip.com/html5/you/sight/3182/1956721.html"},
+  cnaShuling:{n:"中央社 樹靈塔 2026/8", u:"https://cna.com.tw/news/ahel/202608160080.aspx"},
+  zhaoping:{n:"蕃新聞 林鐵沼平線", u:"https://n.yam.com/Article/20220210574552"},
+  smileZp:{n:"微笑台灣 沼平賞櫻", u:"https://smiletaiwan.cw.com.tw/article/9018"},
+  smileShenmu:{n:"微笑台灣 神木車站", u:"https://smiletaiwan.cw.com.tw/article/9089"},
+  bw:    {n:"商業周刊 小火車攻略", u:"https://www.businessweekly.com.tw/style/blog/3016050"},
+  supertaste:{n:"食尚玩家 神木區", u:"https://supertaste.tvbs.com.tw/travel/312082"},
+  dcard: {n:"Dcard 兩天一夜遊記", u:"https://www.dcard.tw/f/travel/p/256809955"},
+  wikiPost:{n:"Alishan Post Office（wiki）", u:"https://mdwiki.org/wiki/Alishan_Post_Office"},
+  tvbsPost:{n:"TVBS 阿里山 i 郵箱", u:"https://news.tvbs.com.tw/life/992620"},
+  tripoolFood:{n:"tripool 阿里山美食 2026", u:"https://www.tripool.app/articles/chiayi-alishan-food"},
+  tvbsIce:{n:"TVBS 公路局結冰提醒", u:"https://cars.tvbs.com.tw/life/168897"},
+  tvbsFlower:{n:"TVBS 2026 花季管制", u:"https://health.tvbs.com.tw/life/361507"},
+  nown:  {n:"NOWnews 停車位", u:"https://www.nownews.com/news/2689251"},
+  tripoolW:{n:"tripool 阿里山天氣", u:"https://www.tripool.app/articles/chiayi-alishan-weather"},
+  twnet: {n:"台灣觀光署 奮起湖交通", u:"https://www.taiwan.net.tw/m1.aspx?jid=977&sNo=0042273"}
 };
 var TBD = {t:"待確認", s:null};
 
 /* ---------- spots ----------
-   coords: OpenStreetMap Nominatim lookup 2026/12/12; approx:true = estimated from nearby feature */
+   coords: OpenStreetMap Nominatim lookup 2026/12/12; approx:true = estimated from nearby feature
+   沒有 lat 的是「卡片」（觀星、開車路線），不畫標記 */
 var SPOTS = [
  {id:"start", name:"台中清水（出發／回程）", days:[1,3], lat:24.2650, lng:120.5680, q:"清水火車站 台中", approx:true,
   tips:[{t:"出發、回程時間都待和哥哥確認。地圖上的起點用清水車站代表；住沙鹿的話換成沙鹿即可。", s:null}], book:[]},
+
+ {id:"drive1", card:true, name:"Day 1 開車路線：台中 → 阿里山", days:[1], link:"https://www.google.com/maps/dir/?api=1&origin=%E6%B8%85%E6%B0%B4%E7%81%AB%E8%BB%8A%E7%AB%99&destination=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&travelmode=driving",
+  tips:[
+   {t:"官方路線：國道 3 號中埔交流道或國道 1 號嘉義交流道 → 台18線（阿里山公路）到 88.2K，從交流道不到兩小時。", s:"park"},
+   {t:"官方提醒：山區早晚溫差大、<b>午後多濃霧</b>，上山盡量在中午前開完。", s:"park"},
+   {t:"寒流時公路局曾預警台18線 85K–95K 可能結冰、限掛雪鏈或預警性封閉。", s:"tvbsIce"},
+   {t:"易塞車：花季（3–4 月）例假日 06:00–11:00 有小型車管制；1/18 是週一、不在花季，塞車機率低。", s:"tvbsFlower"},
+   {t:"網友：台18線有上百個彎，容易暈車的人要先吃藥、坐前座。", s:"tripoolW"}],
+  book:[{t:"不用預約。出發前看公路局即時路況（或打 1968）、氣象署低溫特報。", s:null}]},
+
  {id:"hotel", name:"萬國別館（住兩晚）", days:[1,2,3], lat:23.5118095, lng:120.8035223, q:"阿里山萬國別館",
   tips:[
-   {t:"位於遊樂區內旅館街（中正村45號），走到阿里山車站約 5–10 分鐘。", s:"uptogo"},
-   {t:"網友提到設施較舊、沒有電梯，行李別帶太重。", s:"yamHotel"},
-   {t:"停車方式、停車費、提早寄放行李、退房時間：查不到官方資訊。", s:null, tbd:true}],
-  book:[{t:"現在就訂：兩間雙人房或一間四人房，1/18、1/19 兩晚。訂房管道（電話或訂房網站）待確認。", s:null, tbd:true},
-        {t:"訂房時一併問：車停哪裡、住宿車輛進出遊樂區收費方式、有沒有代訂觀星導覽。", s:null}]},
+   {t:"在遊樂區內旅館街（中正村45號），走到阿里山車站約 5–10 分鐘，清晨搭祝山線很方便。", s:"uptogo"},
+   {t:"停車：門前有少量車位，滿了可停坡道下方路邊車格，網友說住宿旅客免費（2026/3）。實際規定仍要問旅館。", s:"tingkao"},
+   {t:"<b>沒有電梯</b>、設施較舊；房間沒有暖氣，床上有電熱毯（網友說很暖）；熱水供應 16:00–隔天 09:00。", s:"tingkao"},
+   {t:"早餐在合作餐廳（步行約 3 分鐘），中式、憑餐券；有時段限制，清晨看日出要確認回來還吃得到。", s:"lamb"},
+   {t:"評價偏中等（Tripadvisor 約 3.3 分），地點分數最高；有住客反映走廊隔音普通。", s:"tripadv"}],
+  book:[{t:"現在就訂：1/18、1/19 兩晚。有「景觀四人房」（兩張雙人床，2026/3 網友入住）；雙人房網友 2025/11 住過每晚 2,400 元含早。實際房價與訂房管道待確認。", s:"lamb"},
+        {t:"訂房時一併問：車停哪裡、住宿車輛進出遊樂區是否收費、能否提早寄放行李、退房時間、有沒有代訂觀星。", s:null},
+        {t:"旅館有轉運站接送（要預約），你們自己開車用不到。", s:"uptogo"}]},
+
  {id:"station", name:"阿里山車站", days:[1,2], lat:23.5100028, lng:120.8043442, q:"阿里山車站",
   tips:[
    {t:"祝山線發車時間前一天 16:30 公告在車站、網訂系統、大門口和旅客中心。", s:"rail"},
-   {t:"網路訂的支線車票要在車站（帶證件正本＋預約號）或 ibon 領紙本。", s:"rail"},
-   {t:"網友：凌晨 4 點半車站外就排滿要搭觀日列車的人，天氣很冷。", s:"smileSun"}],
-  book:[{t:"阿里山站 2F 售票 08:30–16:30；1F 在祝山線開車前 30 分鐘賣當日票。", s:"rail"}]},
+   {t:"網路訂的支線車票要在車站（帶證件正本＋預約號）或 7-11 ibon 領紙本，沒有電子票。", s:"rail"},
+   {t:"網友：觀日列車那天凌晨 4 點半車站外就排滿人，天氣很冷；該次 05:30 發車、車程約 25 分鐘。", s:"smileSun"},
+   {t:"車站周邊（森之駅等）可喝下午茶；網友說價位偏高、份量少但環境舒服。", s:"lamb"}],
+  book:[{t:"阿里山站 2F 售票 08:30–16:30；1F 在祝山線開車前 30 分鐘賣當日票（人多時可能限張數）。", s:"rail"}]},
+
  {id:"zhaoping", name:"沼平車站／沼平公園", days:[1,2], lat:23.5145072, lng:120.8138181, q:"沼平車站 阿里山",
   tips:[
-   {t:"網友：從阿里山車站走到沼平公園、沼平車站，步道平緩好走，偶有石階。", s:"mianyue"},
-   {t:"沼平車站有廁所，是出發走步道前整裝的好地點。", s:"mianyue"},
-   {t:"沼平線約 6 分鐘；網友整理首班 09:00、單程全票 100 元（2027 時刻待確認）。", s:"bunny"},
+   {t:"從阿里山車站走到沼平公園、沼平車站，步道平緩好走，偶有石階。", s:"mianyue"},
+   {t:"沼平車站有廁所，是出發走塔山步道前整裝的好地點。", s:"mianyue"},
+   {t:"沼平公園以 3–4 月櫻花最有名，1 月沒有花季，人比較少、適合散步拍老車站。", s:"smileZp"},
+   {t:"沼平線約 6 分鐘、單程全票 100 元；網友整理首班 09:00（2027 時刻待確認）。", s:"bunny"},
    {t:"沼平是獼猴熱點之一，食物收好、不餵食。", s:"park"}],
   book:[{t:"沼平線：林鐵網訂，乘車前 14 日 06:00 起；1/18 的票 1/4（一）06:00 開賣。支線要領紙本票。也可以走路不訂。", s:"rail"}]},
+
  {id:"tashan", name:"塔山步道（0K–2K 木平台）", days:[1], lat:23.5215487, lng:120.8176337, q:"塔山步道 阿里山", approx:true,
   tips:[
    {t:"官方：0K–2K 於 2026/9/1 開放；2K–3.5K 封閉到 2027 年 6 月底。", s:"hike"},
    {t:"網友 2026/10：只開放到 2K 處，走到木平台就折返。", s:"mianyue"},
    {t:"步道沿鐵道旁山壁上上下下，比走平地累一點；十字分道附近容易誤下鐵軌，要走上方步道。", s:"mianyue"},
-   {t:"祝山線仍在營運，走鐵軌可能被罰（鐵路法 1–5 萬元）。", s:"mianyue"}],
-  book:[{t:"0K–2K 不用申請。再往前進入一葉蘭自然保留區要提前申請，這次不去。", s:"mianyue"}]},
+   {t:"祝山線仍在營運，走鐵軌可能被罰（鐵路法 1–5 萬元）。", s:"mianyue"},
+   {t:"入口在妹潭附近，可以和姊妹潭排在一起。", s:"mianyue"}],
+  book:[{t:"0K–2K 不用申請。再往前進入一葉蘭自然保留區要提前 5–60 天申請，這次不去。", s:"mianyue"}]},
+
  {id:"sister", name:"姊妹潭", days:[1], lat:23.5184155, lng:120.8146767, q:"姊妹潭 阿里山",
   tips:[
    {t:"妹潭很小，約 5 分鐘可繞一圈；姊潭有約 186 公尺環潭棧道。", s:"udnBlog"},
-   {t:"塔山步道入口就在妹潭附近，第一天走完塔山順遊最順。", s:"mianyue"},
-   {t:"木棧道潮濕時會滑，穿防滑鞋。", s:null, tbd:true}],
+   {t:"夏季是滿水期，<b>冬季是枯水期</b>，1 月水量可能較少，倒影不一定漂亮。", s:"ltnSister"},
+   {t:"日出後、陽光還沒直射潭面時水面最平靜；上午多晴朗、午後容易起霧。", s:"ltnSister"},
+   {t:"沿環潭棧道走可以避開人群、找倒影角度。", s:"ltnSister"},
+   {t:"木棧道潮濕時是否特別滑：沒查到具體心得，穿防滑鞋。", s:null, tbd:true}],
   book:[{t:"不用預約（含在遊樂區門票內）。", s:"park"}]},
- {id:"zhushan", name:"祝山車站", days:[2], lat:23.5101762, lng:120.8230003, q:"祝山車站 阿里山",
+
+ {id:"zhushan", name:"祝山車站／祝山觀日平台", days:[2], lat:23.5101762, lng:120.8230003, q:"祝山車站 阿里山",
   tips:[
    {t:"發車時間每天依日出調整，前一天 16:30 公告。", s:"rail"},
-   {t:"網友建議洋蔥式穿搭、穿防滑鞋；清晨非常冷。", s:"smileSun"}],
+   {t:"<b>觀日步道 2026/11/1–2027/10/31 施工封閉</b>，看完日出不要沿觀日步道走回沼平，搭回程列車。", s:"guanri"},
+   {t:"步行前往祝山、小笠原要改由第二管制哨進入（你們搭火車不受影響）。", s:"guanriUdn"},
+   {t:"祝山觀日平台是最多人去的地方，人潮多。", s:"yamSun"},
+   {t:"網友建議洋蔥式穿搭、穿防滑鞋；清晨非常冷，天候不好可能看不到日出。", s:"danny"}],
   book:[{t:"<b>1/19 的票：2027/1/5（二）06:00</b> 林鐵網訂開賣；每個身分證最多 6 張，去回程可一起訂。", s:"rail"},
-        {t:"付款期限內要付款；支線沒有電子票，要到車站或 ibon 領紙本（ibon 每張 10 元手續費）。", s:"tvbsNY"}]},
+        {t:"付款期限內要付款；支線沒有電子票，要到車站或 ibon 領紙本（ibon 每張 10 元手續費）。", s:"tvbsNY"},
+        {t:"沒搶到：阿里山站 1F 在開車前 30 分鐘賣當日票。", s:"rail"}]},
+
  {id:"xiaoliyuan", name:"小笠原山觀景台", days:[2], lat:23.5067805, lng:120.8231922, q:"小笠原山觀景台",
   tips:[
-   {t:"從祝山車站步行約 10–15 分鐘，有一段下坡和上坡。", s:"smileSun"},
-   {t:"日出約 07:00 前後（天文計算 06:41，要越過玉山山脈才看得到）。", s:"tvbsNY"},
+   {t:"從祝山觀日平台再往上走約 10 分鐘，比較清幽、位置更高，有 360 度視野。", s:"yamSun"},
+   {t:"從祝山車站過去有一段下坡和上坡，摸黑走要帶頭燈。", s:"smileSun"},
+   {t:"日出約 07:00 前後（天文計算 06:41，要越過玉山山脈才看得到）；運氣好可同時看到雲海。", s:"tvbsNY"},
    {t:"小笠原一帶是獼猴熱點。", s:"park"}],
   book:[{t:"不用另外預約；搭祝山線上來。", s:"rail"}]},
- {id:"shuishan", name:"水山巨木", days:[2], lat:23.5050980, lng:120.8031513, q:"水山巨木 阿里山", approx:true,
+
+ {id:"shuishan", name:"水山巨木（水山療癒步道）", days:[2], lat:23.5050980, lng:120.8031513, q:"水山巨木 阿里山", approx:true,
   tips:[
-   {t:"水山療癒步道單程約 863 公尺、難度低，來回約 1 小時；從沼平車站沿祝山林道走約 15 分鐘到起點。", s:"shuishan"},
-   {t:"進步道後手機可能收不到訊號，先約好集合點。", s:"shuishan"},
+   {t:"官方標示「全線開放」、難度 1 級、不用入山證；從沼平車站沿祝山林道往祝山方向到步道口。", s:"shuishanOff"},
+   {t:"步道口到水山巨木約 863 公尺，來回約 1 小時；進步道後手機可能收不到訊號。", s:"shuishan"},
    {t:"水山巨木是十棵檜木合併成的巨木，超過千歲。", s:"shuishan"},
-   {t:"2027 年 1 月是否全段開放（含橋梁）。", s:null, tbd:true}],
-  book:[{t:"不用預約。", s:"park"}]},
+   {t:"官方提醒：有落石崩塌區不要停留拍照；氣象署發布警特報時不要進入；山區天黑得早。", s:"shuishanOff"},
+   {t:"2026/8 曾因天候暫停開放，之後官方頁面標示全線開放；出發前一週再看一次。", s:"biji"}],
+  book:[{t:"不用預約、不用申請。", s:"shuishanOff"}]},
+
  {id:"shouzhen", name:"受鎮宮／香林服務區", days:[2], lat:23.5176391, lng:120.8106303, q:"受鎮宮 阿里山",
   tips:[
-   {t:"從沼平車站下車可步行到姊妹潭、木蘭園、受鎮宮，再接巨木群棧道。", s:"zhaoping"},
-   {t:"香林服務區是獼猴熱點，吃東西注意。", s:"park"},
-   {t:"區內電動遊園車有香林服務區站，走累可以搭（客服 0800-263-520）。", s:"park"},
-   {t:"午餐店家營業狀況。", s:null, tbd:true}],
-  book:[]},
+   {t:"主祀玄天上帝，香客多；附近有海拔很高的土地公廟。", s:"supertaste"},
+   {t:"網友：受鎮宮有幾個熟食小攤，可以在這裡吃東西休息。", s:"dcard"},
+   {t:"從沼平車站可步行經姊妹潭、木蘭園到受鎮宮。", s:"zhaoping"},
+   {t:"區內電動遊園車有香林服務區站，走累可以搭（客服 0800-263-520）；這一帶也是獼猴熱點。", s:"park"},
+   {t:"小攤 1 月平日是否營業：查不到。", s:null, tbd:true}],
+  book:[{t:"不用預約。", s:null}]},
+
  {id:"giant", name:"香林神木／巨木群棧道", days:[2], lat:23.5173166, lng:120.8080461, q:"阿里山 巨木群棧道",
   tips:[
-   {t:"巨木群棧道分兩段：(1) 約 600 公尺、(2) 約 450 公尺。", s:"dm"},
-   {t:"部分路段有階梯或坡道，不是每段都平坦。", s:"bunny"},
-   {t:"從神木車站開始走是上坡；反過來從香林往神木車站走比較輕鬆（本行程這樣排）。", s:"udnBlog"}],
+   {t:"<b>巨木群棧道(1)（香林神木－神木車站段）2026/1/19–2027/5/31 施工封閉</b>，你們去的時候還在封。", s:"giantClose"},
+   {t:"官方替代路線：要去神木車站、香林神木，改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>。", s:"giantClose"},
+   {t:"巨木群棧道(2) 約 450 公尺；部分路段有階梯或坡道。", s:"dm"},
+   {t:"網友：施工繞道可能要改走，到現場先看旅客中心或現場告示哪段可通行。", s:"danny"}],
+  book:[{t:"不用預約。", s:null}]},
+
+ {id:"shuling", name:"樹靈塔", days:[2], lat:23.5170207, lng:120.8083526, q:"阿里山 樹靈塔",
+  tips:[
+   {t:"1935 年建，用來撫慰被砍伐的大樹之靈；塔基一圈圈代表年輪。", s:"cnaShuling"},
+   {t:"在香林神木、慈雲寺附近；受巨木群棧道(1) 封閉影響，怎麼走過去以現場指標為準。", s:"giantClose"}],
   book:[]},
- {id:"shuling", name:"樹靈塔", days:[2], lat:23.5170207, lng:120.8083526, q:"阿里山 樹靈塔", tips:[{t:"就在巨木群棧道 (1) 旁，順路。", s:null}], book:[]},
+
  {id:"ciyun", name:"慈雲寺", days:[2], lat:23.5172785, lng:120.8076132, q:"阿里山 慈雲寺",
-  tips:[{t:"供奉釋迦佛祖，位於香林村。", s:"crgis"},{t:"開放時間與網友提醒。", s:null, tbd:true}], book:[]},
+  tips:[
+   {t:"台灣海拔最高的佛寺之一，紅瓦屋簷、窗櫺很好拍；主奉釋迦牟尼佛、觀世音菩薩。", s:"udnBlog2"},
+   {t:"院子不大，約 20 分鐘可看完。", s:"ctripCiyun"},
+   {t:"寺下方的步道是目前往巨木群棧道(2)、神木車站的官方替代路線。", s:"giantClose"},
+   {t:"開放時間：查不到官方資料。", s:null, tbd:true}],
+  book:[{t:"不用預約。", s:null}]},
+
  {id:"shenmu", name:"神木車站", days:[2], lat:23.5187625, lng:120.8078884, q:"神木車站 阿里山",
   tips:[
-   {t:"神木線約 7 分鐘到阿里山車站；網友整理首班 09:40、單程全票 100 元（2027 時刻待確認）。", s:"bunny"},
-   {t:"從神木車站走到遊樂區入口約 1 小時，搭車比較省力。", s:"bunny"}],
-  book:[{t:"神木線：林鐵網訂，1/19 的票 1/5（二）06:00 開賣，與祝山線同一天。可現場買或走路。", s:"rail"}]},
+   {t:"可以看火車在這裡調度折返、遠眺塔山與眠月線方向。", s:"smileShenmu"},
+   {t:"神木線約 7 分鐘到阿里山車站，單程全票 100 元；網友整理首班 09:40（2027 時刻待確認）。", s:"bunny"},
+   {t:"從神木車站走到遊樂區入口約 1 小時，搭車比較省力。", s:"bunny"},
+   {t:"附近有阿里山神木遺跡。", s:"udnBlog"},
+   {t:"回程排隊情況：沒查到心得。", s:null, tbd:true}],
+  book:[{t:"神木線：林鐵網訂，1/19 的票 1/5（二）06:00 開賣，和祝山線同一天；車站現場售票 08:00–17:00（嘉義等站）、阿里山站 2F 08:30–16:30。", s:"rail"}]},
+
  {id:"post", name:"阿里山郵局／商店街", days:[2], lat:23.5114155, lng:120.8045786, q:"阿里山郵局",
   tips:[
-   {t:"全台海拔最高的郵局，建築很好拍；可以寄明信片。", s:"yamTop"},
-   {t:"郵局營業時間（下午幾點關）。", s:null, tbd:true},
-   {t:"商店街推薦餐廳：這次沒查到可靠資料。", s:null, tbd:true}],
-  book:[]},
+   {t:"海拔約 2,274 公尺，是台灣海拔最高的郵局，建築很好拍。", s:"wikiPost"},
+   {t:"有「i 郵箱」可 24 小時寄貨，買茶葉可以直接寄回家。", s:"tvbsPost"},
+   {t:"郵局營業時間：舊新聞寫 08:00–12:00、13:00–16:30，年份不明，<span class=\"tbd\">待確認</span>，想寄明信片建議 16:00 前到。", s:"tvbsPost"},
+   {t:"商店街晚餐：網友 2025/11 吃過山芝鄉（17:30 前有每人 350 元套餐）、山賓餐廳（週一晚上也要候位，留電話排）。", s:"lamb"},
+   {t:"園區內用餐每人約 300–600 元；部分店家週二、三公休，要先確認。", s:"tripoolFood"}],
+  book:[{t:"晚餐熱門店可以先打電話訂位或到店留電話候位。", s:"lamb"}]},
+
+ {id:"star", card:true, name:"觀星導覽（1/19 晚上）", days:[2],
+  tips:[
+   {t:"2027 年 1–3 月有「星遊阿里山」觀星生態體驗營：兩天一夜、每人 3,300 元，夜間到小笠原山用望遠鏡觀星，隔天搭祝山線看日出。", s:"star"},
+   {t:"主辦：林業保育署嘉義分署與嘉義市天文協會；適合國小 2 年級以上與成人。", s:"ltnStar"},
+   {t:"阿里山賓館曾有住宿送「小笠原山夜遊觀星」，已過期。", s:"storm"},
+   {t:"萬國別館有沒有代訂觀星：查不到。", s:null, tbd:true},
+   {t:"沒參加導覽的話，晚上別自己摸黑走到小笠原山；觀日步道也在封閉中。", s:"guanri"}],
+  book:[{t:"觀星營 2026/12/5 09:00 已開放網路報名，三梯次；各梯次日期、會不會剛好 1/18–19、還有沒有名額待確認，請到報名網站或向主辦單位詢問。", s:"star"}]},
+
+ {id:"drive3", card:true, name:"Day 3 開車路線：阿里山 → 奮起湖 → 台中", days:[3], link:"https://www.google.com/maps/dir/?api=1&origin=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&destination=%E6%B8%85%E6%B0%B4%E7%81%AB%E8%BB%8A%E7%AB%99&waypoints=%E5%A5%AE%E8%B5%B7%E6%B9%96%E8%80%81%E8%A1%97&travelmode=driving",
+  tips:[
+   {t:"往奮起湖：台18線下山到石棹（7-11 石棹門市）轉縣道169線。", s:"twnet"},
+   {t:"官方那頁寫奮起湖「有免費停車場」是舊資料：2025/1/1 起第一、二、三停車場都收費。", s:"fqhPark"},
+   {t:"山上常起霧，開車要特別小心；169 線路況、會車：沒查到具體心得。", s:"fqh"},
+   {t:"盡量在天黑前下到平地；寒流時清晨與夜間最容易結冰。", s:"tvbsIce"}],
+  book:[{t:"不用預約。接人時間<b>待和哥哥確認</b>。", s:null}]},
+
  {id:"fqh", name:"奮起湖老街", days:[3], lat:23.5053414, lng:120.6949203, q:"奮起湖老街",
   tips:[
-   {t:"第一、第二停車場每半小時 20 元，當日無上限；第三停車場每半小時 15 元、上限 150 元。", s:"fqhPark"},
-   {t:"老街上方收費停車場最近，走約 5 分鐘到老街。", s:"fqh"},
-   {t:"店家大約 09:00–17:00；甜甜圈假日要排隊，愛玉賣完就收攤，早點去。", s:"fqh"},
-   {t:"必看：老火車頭庫房；月台可以拍照但不要站上鐵軌。", s:"fqh"},
-   {t:"山上常起霧，開車和走路都要小心。", s:"fqh"}],
-  book:[{t:"不用預約。店家公休日待確認（週三平日去，部分店家可能休息）。", s:null, tbd:true}]}
+   {t:"停車：第一、第二停車場每半小時 20 元（當日無上限）；第三停車場每半小時 15 元、上限 150 元；車牌辨識、可用電子支付。", s:"fqhPark"},
+   {t:"老街上方的收費停車場最近，走約 5 分鐘到老街。", s:"fqh"},
+   {t:"鐵路便當兩大家：奮起湖大飯店（緊鄰車站）、阿良鐵支路便當（現炸紅糟排骨）。", s:"fqhFood"},
+   {t:"店家大約 09:00–17:00；甜甜圈假日要排隊、愛玉賣完就收攤，早點去。", s:"fqh"},
+   {t:"必看老火車頭庫房；月台可以拍照但不要站上鐵軌。", s:"fqh"}],
+  book:[{t:"不用預約。1/20 是週三，各店公休日<span class=\"tbd\">待確認</span>，出發前用 Google 地圖看營業時間。", s:null}]}
 ];
 
-var COLORS = {drive:"#d0451b", walk:"#2f7d4f", rail:"#6b3fa0"};
-var DAYCOLORS = {1:"#2f6b4f", 2:"#2b5d9c", 3:"#a0521c"};
 
-/* ---------- helpers ---------- */
-function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
-function gmLink(s){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.q || (s.lat + "," + s.lng)); }
-function srcHtml(item){
-  if(item.tbd) return ' <span class="tbd">待確認</span>';
-  if(!item.s || !S[item.s]) return "";
-  var x = S[item.s];
-  return ' <span class="src">（<a href="' + x.u + '" target="_blank" rel="noopener">' + esc(x.n) + '</a>）</span>';
-}
-// item.t is authored HTML-safe text in this file (may contain <b>)
-function listHtml(arr){ return "<ul>" + arr.map(function(i){ return "<li>" + i.t + srcHtml(i) + "</li>"; }).join("") + "</ul>"; }
-
-/* ---------- render spots ---------- */
-function renderSpots(day){
-  var html = SPOTS.filter(function(s){ return day === 0 || s.days.indexOf(day) >= 0; }).map(function(s){
-    var tags = s.days.map(function(d){ return '<span class="tag d' + d + '">Day ' + d + '</span>'; }).join("");
-    return '<div class="spot" id="spot-' + s.id + '"><h3>' + esc(s.name) + '</h3>' +
-      '<div class="meta">' + tags + (s.approx ? ' 座標約略' : '') + ' ・ <a href="' + gmLink(s) + '" target="_blank" rel="noopener">在 Google Maps 開啟</a></div>' +
-      (s.tips.length ? '<b>網友提醒</b>' + listHtml(s.tips) : '') +
-      '<b>訂票／預約</b>' + (s.book.length ? listHtml(s.book) : '<ul><li>不用預約。</li></ul>') +
-      '</div>';
-  }).join("");
-  document.getElementById("spotList").innerHTML = html;
-}
-
-/* ---------- tabs ---------- */
-function bindTabs(groupId, fn){
-  var g = document.getElementById(groupId);
-  g.addEventListener("click", function(e){
-    var b = e.target.closest("button[data-day]"); if(!b) return;
-    Array.prototype.forEach.call(g.querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    fn(parseInt(b.getAttribute("data-day"), 10));
-  });
-}
-bindTabs("planTabs", function(d){
-  Array.prototype.forEach.call(document.querySelectorAll(".dayplan"), function(el){ el.hidden = parseInt(el.getAttribute("data-day"),10) !== d; });
-});
-bindTabs("spotTabs", renderSpots);
-renderSpots(0);
-
-/* ---------- todo ---------- */
-var TODOS = [
- {id:"hotel",   when:"現在",            t:"訂萬國別館 1/18、1/19 兩晚（兩間雙人或一間四人），同時問：停車、住宿車輛進出收費、提早寄放行李、退房時間、有沒有代訂觀星。"},
- {id:"brother", when:"現在",            t:"和哥哥確認：1/18 幾點從清水／沙鹿出發；1/20 幾點到萬國別館接人；油錢過路費怎麼分。"},
- {id:"star",    when:"現在",            t:"問嘉義市天文協會「星遊阿里山」各梯次日期，以及 1/19 晚上有沒有可參加的觀星導覽。"},
- {id:"student", when:"出發前",          t:"確認誰有學生證，有的人帶著（門票學生票 100 元）。"},
- {id:"acct",    when:"1/4 前",          t:"先在林鐵網訂系統確認可以登入、知道付款方式，四人身分證字號準備好。"},
- {id:"zhaoping",when:"1/4（一）06:00", t:"（選擇性）訂 1/18 沼平線。"},
- {id:"zhushan", when:"1/5（二）06:00", t:"<b>搶 1/19 祝山線（阿里山→祝山，去回程）4 張</b>；同時可訂 1/19 神木線。訂完立刻付款。"},
- {id:"pickup",  when:"付款後",          t:"到 7-11 ibon 或林鐵車站領紙本車票（支線沒有電子票）。"},
- {id:"weather", when:"1/11–1/17",      t:"每天看氣象署低溫特報、台18線路況、塔山步道與水山步道公告。"},
- {id:"chain",   when:"1/15 前後",       t:"若有寒流：和哥哥討論雪鏈或改期。"},
- {id:"notice",  when:"1/18 16:30",      t:"查隔天祝山線發車時間，設鬧鐘。"}
+/* ---------- 整修／封閉／管制（查詢 2026/12/12） ----------
+   affects: 受影響的景點 id；level: "warn" 會在清單顯示 ⚠ 標籤 */
+var NOTICES = [
+ {id:"giant", level:"warn", title:"巨木群棧道(1)（香林神木－神木車站段）施工封閉",
+  period:"2026/1/19 – 2027/5/31", posted:"2026/1/12 林業保育署嘉義分署",
+  body:"木棧道更新及步道改善，1/19 去的時候仍封閉。",
+  alt:"要去神木車站、香林神木，改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>，依現場改道指標走。",
+  affects:["giant","shenmu","ciyun","shuling"], src:["giantClose"]},
+ {id:"guanri", level:"warn", title:"觀日步道施工封閉",
+  period:"2026/11/1 – 2027/10/31", posted:"2026/10/6 林業保育署嘉義分署（新聞稿與媒體報導）",
+  body:"石板步道更新。觀日步道是從遊樂區步行往祝山觀日區、小笠原山的路線。",
+  alt:"搭祝山線上去、<b>也搭祝山線回來</b>，不要沿觀日步道走回沼平；步行前往要改由第二管制哨進入。",
+  affects:["zhushan","xiaoliyuan"], src:["guanri","guanriUdn","danny"]},
+ {id:"tashan", level:"warn", title:"塔山步道 2K–3.5K 封閉（0K–2K 已開放）",
+  period:"0K–2K 自 2026/9/1 開放；2K–3.5K 封閉至 2027 年 6 月底", posted:"2026/6/25 林業保育署",
+  body:"0K+220 跨鐵道陸橋等木結構劣化整修。網友 2026/10 實走：只開放到 2K 木平台。",
+  alt:"走到 2K 木平台就原路折返；不要走鐵軌（祝山線仍營運，違規可罰 1–5 萬元）。",
+  affects:["tashan"], src:["hike","mianyue"]},
+ {id:"t18", level:"warn", title:"台18線阿里山公路 多處施工管制",
+  period:"70K+090–70K+450 福山明隧道：2026/12/7 – 2027/6/22", posted:"阿里山國家風景區管理處彙整，2026/12/8 更新",
+  body:"<ul><li>70.1K 福山路段明隧道：每日 07:00–17:00 機動管制，每施工 20 分鐘放行 1 次，<b>例假日不管制</b>；1/18（一）、1/20（三）是平日，會遇到。</li><li>38.5K、58.5K、60.3K、70.1K 彎道與明隧道工程：單線雙向輪放，白天交管人員指揮、夜間紅綠燈；38.5K 預計 2026/12/20 完工、58.5K 預計 12 月底，60.3K 到 2027/7/31，70.1K 到 2027 年 7 月底。</li><li>58.8K–59.7K 下邊坡災害修復：至 2027/6/16，減速慢行依指揮。</li></ul>",
+  alt:"上山、下山各多留 <b>30 分鐘以上</b>（網友建議至少 30 分鐘緩衝），依號誌與交管人員通行。",
+  affects:["drive1","drive3","start"], src:["aliRoad","ltnRoad"]},
+ {id:"c169", level:"info", title:"縣道169線 石棹–達邦段（21.9K–34K）不定時交通管制",
+  period:"2026/6/29 – 2027/11/30", posted:"阿里山國家風景區管理處彙整，2026/12/8 更新",
+  body:"瓶頸路段改善工程。往奮起湖會走 169 線，這段是否在你們會經過的範圍<span class=\"tbd\">待確認</span>。",
+  alt:"依現場交通指揮；出發前用 Google Maps 看即時路況。",
+  affects:["drive3"], src:["aliRoad"]},
+ {id:"t159a", level:"ok", title:"台159甲線：查無施工管制公告",
+  period:"查詢時", posted:"—", body:"這次行程不會走 159甲；台18線坍方封閉時曾作為改道路線。", alt:"", affects:[], src:[]},
+ {id:"rail", level:"ok", title:"林業鐵路支線（祝山、沼平、神木線）：查無 12 月施工停駛公告",
+  period:"查詢時", posted:"—", body:"支線曾因颱風、豪雨預警性停駛（例：2026/10 颱風時沼平、神木線停駛）。", alt:"出發前一天看林鐵處最新消息。", affects:[], src:["railNews"]},
+ {id:"shuishan", level:"ok", title:"水山療癒步道：官方標示全線開放",
+  period:"查詢時", posted:"台灣山林悠遊網", body:"2026/8 曾因天候暫停開放，之後官方頁面標示全線開放（含檜木桁架鐵路橋段）。", alt:"", affects:[], src:["shuishanOff","biji"]},
+ {id:"others", level:"ok", title:"姊妹潭、受鎮宮、慈雲寺建築、阿里山郵局、奮起湖老街與車庫、園區廁所：查無整修公告",
+  period:"查詢時", posted:"—", body:"奮起湖車庫已於 2024 年整建完成。慈雲寺本身沒有整修公告，但旁邊的巨木群棧道(1) 封閉中（見上）。", alt:"", affects:[], src:["fqhGarage"]}
 ];
-var TODO_KEY = "alishan2027_todo_v1";
-var todoState = {};
-try{ todoState = JSON.parse(sget(TODO_KEY) || "{}") || {}; }catch(e){ todoState = {}; }
-function renderTodo(){
-  var done = 0;
-  document.getElementById("todoList").innerHTML = TODOS.map(function(x){
-    var c = !!todoState[x.id]; if(c) done++;
-    return '<label class="' + (c ? "done" : "") + '"><input type="checkbox" data-id="' + x.id + '"' + (c ? " checked" : "") + '><span class="txt"><span class="when">' + esc(x.when) + '</span>' + x.t + '</span></label>';
-  }).join("");
-  document.getElementById("todoCount").textContent = "已完成 " + done + "／" + TODOS.length + "。";
-}
-document.getElementById("todoList").addEventListener("change", function(e){
-  var id = e.target.getAttribute("data-id"); if(!id) return;
-  todoState[id] = e.target.checked;
-  sset(TODO_KEY, JSON.stringify(todoState));
-  renderTodo();
-});
-document.getElementById("todoReset").addEventListener("click", function(){
-  todoState = {}; sdel(TODO_KEY); renderTodo();
-});
-renderTodo();
+S.aliRoad = {n:"阿里山管理處 台18線管制彙整（2026/12/8 更新）", u:"https://www.ali-nsa.net/zh-tw/event/news/2584"};
+S.ltnRoad = {n:"自由時報 2026/11/14", u:"https://news.ltn.com.tw/news/life/breakingnews/5640284"};
+S.railNews = {n:"林鐵處 最新消息", u:"https://afrch.forest.gov.tw/"};
+S.fqhGarage = {n:"自由時報 奮起湖車庫整建", u:"https://news.ltn.com.tw/news/ChiayiCounty/paper/1689958"};
 
-/* ---------- 逐段行程資料 ----------
-   dur: 預估分鐘（步行／開車會在有 API key 時改用 Google 計算）
-   stay: 抵達後在目的地停留分鐘 */
+/* ---------- 逐段行程 ----------
+   每一項 = 從上一站到這一站；dur 預估分鐘；stay 抵達後停留分鐘；extra 額外顯示的卡片 */
 var DAYS = {
- 1:{date:"2027-01-18", start:"07:00", legs:[
-   {from:"start", to:"hotel", mode:"drive", dur:210, stay:15, stayNote:"買門票、停車、萬國別館寄放行李", note:"出發時間待和哥哥確認；車程為估算。"},
-   {from:"hotel", to:"station", mode:"walk", dur:8, stay:80, stayNote:"商店街早午餐、到車站領祝山線紙本票"},
-   {from:"station", to:"zhaoping", mode:"rail", line:"沼平線", dur:6, stay:25, stayNote:"沼平公園", rail:"在<b>阿里山車站</b>上車，搭<b>沼平線</b>到<b>沼平站</b>（終點）下車，約 6 分鐘。網友整理首班 09:00；2027 年 1 月班次<b>依當日公告</b>，到車站看下一班。沒搭到也可以步行（約 20–30 分鐘，預估）。"},
+ 1:{date:"2027-01-18", title:"開車上山 → 沼平 → 塔山步道 → 姊妹潭 → 夕陽", start:"07:00", legs:[
+   {from:"start", to:"hotel", mode:"drive", dur:210, stay:15, stayNote:"買門票、停車、萬國別館寄放行李", note:"出發時間待和哥哥確認；車程為估算，台18線施工管制請多留 30 分鐘。", extra:["drive1"]},
+   {from:"hotel", to:"station", mode:"walk", dur:8, stay:80, stayNote:"商店街早點吃午餐、到車站領祝山線紙本票"},
+   {from:"station", to:"zhaoping", mode:"rail", line:"沼平線", dur:6, stay:25, stayNote:"逛沼平公園", rail:"在<b>阿里山車站</b>上車，搭<b>沼平線</b>到<b>沼平站</b>（終點）下車，約 6 分鐘。網友整理首班 09:00；2027 年 1 月班次<b>依當日公告</b>，到車站看下一班。沒搭到也可以步行（約 20–30 分鐘，預估）。"},
    {from:"zhaoping", to:"tashan", mode:"walk", dur:60, stay:10, stayNote:"2K 木平台，到這裡就折返", note:"塔山步道沿山壁上下，時間為預估；不走鐵軌。"},
    {from:"tashan", to:"sister", mode:"walk", dur:50, stay:40, stayNote:"姊潭、妹潭繞一圈", note:"原路折返到妹潭附近出步道。"},
    {from:"sister", to:"station", mode:"walk", dur:30, stay:105, stayNote:"16:30 看祝山線公告、商店街、車站周邊看晚霞（日落約 17:34）"},
-   {from:"station", to:"hotel", mode:"walk", dur:8, stay:0, stayNote:"晚餐後回旅館"}
+   {from:"station", to:"hotel", mode:"walk", dur:8, stay:0, stayNote:"晚餐後回旅館，早點睡"}
  ]},
- 2:{date:"2027-01-19", start:"05:20", legs:[
+ 2:{date:"2027-01-19", title:"祝山線日出 → 水山巨木 → 巨木群 → 神木線", start:"05:20", legs:[
    {from:"hotel", to:"station", mode:"walk", dur:8, stay:15, stayNote:"排隊上車", note:"出發時間請依 1/18 16:30 公告的祝山線發車時間往前推。"},
-   {from:"station", to:"zhushan", mode:"rail", line:"祝山線", dur:25, stay:5, stayNote:"下車", rail:"在<b>阿里山車站</b>上車，搭<b>祝山線</b>到<b>祝山站</b>（終點）下車。發車時間<b>依 1/18 16:30 公告</b>，請把這段的出發時間改成公告時間；車程約 25 分鐘是<b>預估</b>。要帶紙本車票。"},
+   {from:"station", to:"zhushan", mode:"rail", line:"祝山線", dur:25, stay:5, stayNote:"下車", rail:"在<b>阿里山車站</b>上車，搭<b>祝山線</b>到<b>祝山站</b>（終點）下車。發車時間<b>依 1/18 16:30 公告</b>，以公告時間為準（清單上的時間是預設值）；車程約 25 分鐘是網友紀錄。要帶紙本車票。"},
    {from:"zhushan", to:"xiaoliyuan", mode:"walk", dur:12, stay:75, stayNote:"等日出（約 07:00 前後）"},
    {from:"xiaoliyuan", to:"zhushan", mode:"walk", dur:12, stay:5, stayNote:"等回程車"},
-   {from:"zhushan", to:"station", mode:"rail", line:"祝山線", dur:25, stay:0, stayNote:"", rail:"在<b>祝山站</b>上車，搭<b>祝山線</b>回<b>阿里山車站</b>下車。回程班次<b>依當日現場公告</b>（元旦加班車回程是 07:15–09:15，平日班次待確認）。也可以依現場開放的步道走回。"},
-   {from:"station", to:"hotel", mode:"walk", dur:8, stay:75, stayNote:"早餐、補眠"},
+   {from:"zhushan", to:"station", mode:"rail", line:"祝山線", dur:25, stay:0, stayNote:"", rail:"在<b>祝山站</b>上車，搭<b>祝山線</b>回<b>阿里山車站</b>下車。回程班次<b>依當日現場公告</b>（元旦加班車回程是 07:15–09:15，平日班次待確認）。<b>觀日步道封閉中，不要走回去。</b>"},
+   {from:"station", to:"hotel", mode:"walk", dur:8, stay:75, stayNote:"早餐（合作餐廳）、補眠"},
    {from:"hotel", to:"zhaoping", mode:"walk", dur:25, stay:0, stayNote:"", note:"也可以搭沼平線（依當日班次）。"},
-   {from:"zhaoping", to:"shuishan", mode:"walk", dur:35, stay:20, stayNote:"水山巨木", note:"沿祝山林道約 15 分鐘到水山療癒步道口，再走約 863 公尺。步道內可能沒訊號。"},
+   {from:"zhaoping", to:"shuishan", mode:"walk", dur:35, stay:20, stayNote:"看水山巨木", note:"沿祝山林道約 15 分鐘到水山療癒步道口，再走約 863 公尺。步道內可能沒訊號。"},
    {from:"shuishan", to:"zhaoping", mode:"walk", dur:35, stay:0, stayNote:""},
-   {from:"zhaoping", to:"shouzhen", mode:"walk", dur:25, stay:60, stayNote:"受鎮宮／香林一帶午餐"},
-   {from:"shouzhen", to:"giant", mode:"walk", dur:10, stay:30, stayNote:"香林神木、巨木群棧道 (1)"},
-   {from:"giant", to:"ciyun", mode:"walk", dur:10, stay:15, stayNote:"樹靈塔、慈雲寺"},
-   {from:"ciyun", to:"shenmu", mode:"walk", dur:25, stay:10, stayNote:"巨木群棧道 (2) 走到神木車站", note:"部分路段有階梯和坡道。"},
-   {from:"shenmu", to:"station", mode:"rail", line:"神木線", dur:7, stay:0, stayNote:"", rail:"在<b>神木車站</b>上車，搭<b>神木線</b>到<b>阿里山車站</b>下車，約 7 分鐘。班次<b>依當日公告</b>（網友整理從阿里山開出的首班 09:40），到站看下一班；沒有合適班次可沿步道走回。"},
+   {from:"zhaoping", to:"shouzhen", mode:"walk", dur:25, stay:60, stayNote:"受鎮宮一帶小吃、午餐"},
+   {from:"shouzhen", to:"ciyun", mode:"walk", dur:15, stay:20, stayNote:"慈雲寺、樹靈塔", extra:["shuling"]},
+   {from:"ciyun", to:"shenmu", mode:"walk", dur:25, stay:15, stayNote:"走巨木群棧道(2)，依指標看香林神木，到神木車站", note:"巨木群棧道(1) 封閉中，依公告從<b>慈雲寺下方步道</b>接<b>巨木群棧道(2)</b>。時間為預估。", extra:["giant"]},
+   {from:"shenmu", to:"station", mode:"rail", line:"神木線", dur:7, stay:0, stayNote:"", rail:"在<b>神木車站</b>上車，搭<b>神木線</b>到<b>阿里山車站</b>下車，約 7 分鐘。班次<b>依當日公告</b>（網友整理從阿里山開出的首班 09:40），到站看下一班。"},
    {from:"station", to:"post", mode:"walk", dur:5, stay:90, stayNote:"阿里山郵局、商店街、咖啡、伴手禮"},
-   {from:"post", to:"hotel", mode:"walk", dur:5, stay:0, stayNote:"休息，晚餐後若有觀星導覽再出門"}
+   {from:"post", to:"hotel", mode:"walk", dur:5, stay:0, stayNote:"休息；晚上若有觀星導覽再出門", extra:["star"]}
  ]},
- 3:{date:"2027-01-20", start:"10:45", legs:[
-   {from:"hotel", to:"fqh", mode:"drive", dur:60, stay:150, stayNote:"奮起湖老街、午餐、老火車頭庫房；停第一／第二停車場", note:"出發時間 = 哥哥接到人的時間，<b>待和哥哥確認</b>；車程為估算。"},
-   {from:"fqh", to:"start", mode:"drive", dur:180, stay:0, stayNote:"到家", note:"車程為估算，盡量天黑前下山。"}
+ 3:{date:"2027-01-20", title:"退房 → 哥哥接 → 奮起湖 → 回台中", start:"10:45", legs:[
+   {from:"hotel", to:"fqh", mode:"drive", dur:60, stay:150, stayNote:"奮起湖老街、鐵路便當、老火車頭庫房；停第一／第二停車場", note:"出發時間 = 哥哥接到人的時間，<b>待和哥哥確認</b>；車程為估算。", extra:["drive3"]},
+   {from:"fqh", to:"start", mode:"drive", dur:180, stay:0, stayNote:"到家", note:"車程為估算；台18線有施工管制，多留 30 分鐘，盡量天黑前下山。"}
  ]}
 };
 var RAIL_PATHS = {
@@ -662,315 +671,176 @@ var RAIL_PATHS = {
   "shenmu>station":["shenmu","station"]
 };
 var MODE_TXT = {walk:"步行", drive:"開車", rail:"小火車"};
+var COLORS = {drive:"#d0451b", walk:"#2f7d4f", rail:"#6b3fa0"};
+var DAYCOLORS = {1:"#2f6b4f", 2:"#2b5d9c", 3:"#a0521c"};
 var SPOT_BY = {}; SPOTS.forEach(function(s){ SPOT_BY[s.id] = s; });
 
-/* ---------- plan state ---------- */
-var PLAN_KEY = "alishan2027_plan_v1";
-var planState = {};
-try{ planState = JSON.parse(sget(PLAN_KEY) || "{}") || {}; }catch(e){ planState = {}; }
-function dayState(d){ var k = "d" + d; if(!planState[k]) planState[k] = {start:null, dep:{}, stay:{}}; return planState[k]; }
-function savePlan(){ sset(PLAN_KEY, JSON.stringify(planState)); }
+/* ---------- helpers ---------- */
+function srcHtml(item){
+  if(item.tbd) return ' <span class="tbd">待確認</span>';
+  if(!item.s || !S[item.s]) return "";
+  var x = S[item.s];
+  return ' <span class="src">（<a href="' + x.u + '" target="_blank" rel="noopener">' + esc(x.n) + '</a>）</span>';
+}
+// item.t 是本檔案自己寫的 HTML 文字（可含 <b>）
+function listHtml(arr){ return "<ul>" + arr.map(function(i){ return "<li>" + i.t + srcHtml(i) + "</li>"; }).join("") + "</ul>"; }
+function srcLinks(keys){ return keys.map(function(k){ return '<a href="' + S[k].u + '" target="_blank" rel="noopener">' + esc(S[k].n) + '</a>'; }).join("、"); }
 function toMin(hhmm){ var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
 function toHHMM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; var h = Math.floor(min / 60), m = min % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function ll(id){ var s = SPOT_BY[id]; return s.lat + "," + s.lng; }
 function navLink(from, to, mode){
   return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(ll(from)) + "&destination=" + encodeURIComponent(ll(to)) + "&travelmode=" + (mode === "drive" ? "driving" : "walking");
 }
+function noticesFor(ids){ return NOTICES.filter(function(n){ return n.level === "warn" && n.affects.some(function(a){ return ids.indexOf(a) >= 0; }); }); }
 
-/* Google 計算結果：gdur["d-i"] = {min, text, dist, used, mode} */
-var gdur = {};
-function legDur(d, i, leg){
-  var g = gdur[d + "-" + i];
-  if(g && g.used && g.mode === (leg.mode === "drive" ? "DRIVING" : "WALKING")) return {min:g.min, src:"Google"};
-  return {min:leg.dur, src:"預估"};
-}
+/* ---------- 最新公告（抽屜） ---------- */
+$("noticeList").innerHTML = NOTICES.map(function(n){
+  return '<div class="notice' + (n.level === "ok" ? " ok" : "") + '"><b>' + (n.level === "warn" ? "⚠ " : n.level === "info" ? "ⓘ " : "✓ ") + esc(n.title) + '</b>' +
+    '<div class="meta">期間：' + esc(n.period) + '　公告：' + esc(n.posted) + '</div>' +
+    '<div>' + n.body + '</div>' + (n.alt ? '<div><b>替代方案：</b>' + n.alt + '</div>' : '') +
+    (n.src.length ? '<div class="src">來源：' + srcLinks(n.src) + '</div>' : '') + '</div>';
+}).join("");
 
+/* ---------- 固定時間（照行程寫死，不做推算） ---------- */
 function computeDay(d){
-  var D = DAYS[d], st = dayState(d), out = [];
-  var ready = toMin(st.start || D.start);
-  D.legs.forEach(function(leg, i){
-    var ov = i > 0 ? toMin(st.dep[i]) : null;
-    var depart = ov !== null ? ov : ready;
-    var conflict = ov !== null && ov < ready;
-    var du = legDur(d, i, leg);
-    var stay = st.stay[i] != null ? +st.stay[i] : leg.stay;
-    var arrive = depart + du.min;
-    out.push({depart:depart, arrive:arrive, stay:stay, dur:du, conflict:conflict, overridden:ov !== null});
-    ready = arrive + stay;
+  var D = DAYS[d], out = [], ready = toMin(D.start);
+  D.legs.forEach(function(leg){
+    var arrive = ready + leg.dur;
+    out.push({depart:ready, arrive:arrive, stay:leg.stay});
+    ready = arrive + leg.stay;
   });
   return out;
 }
 
-var currentDay = 1;
-var legListEl = document.getElementById("legList");
-function renderPlanner(){
-  var plannerEl = document.getElementById("planner");
-  if(currentDay === 0){ plannerEl.hidden = true; return; }
-  plannerEl.hidden = false;
-  var D = DAYS[currentDay], st = dayState(currentDay), c = computeDay(currentDay);
-  document.getElementById("dayStart").value = st.start || D.start;
-  document.getElementById("planNote").innerHTML = "日期 " + D.date + "。時間是推算值：步行／開車" + (map ? "在 Google 算得到時用 Google 的時間，" : "目前用預估時間（貼上 API key 後改用 Google 計算），") + "小火車<b>依當日公告</b>。";
-  legListEl.innerHTML = D.legs.map(function(leg, i){
-    var r = c[i], A = SPOT_BY[leg.from], B = SPOT_BY[leg.to];
-    var g = gdur[currentDay + "-" + i];
-    var gInfo = "";
-    if(g && leg.mode !== "rail"){
-      gInfo = g.used ? "（Google：" + esc(g.text) + "，" + esc(g.dist) + "）"
-                     : "（Google 算出 " + esc(g.text) + "，和步道實際差太多，沿用預估）";
+/* ---------- 左邊清單 ---------- */
+var currentDay = 1, selected = 0;
+function legWarns(leg){
+  var ids = [leg.to].concat(leg.extra || []);
+  if(leg.mode === "drive" && ids.indexOf("drive1") < 0 && ids.indexOf("drive3") < 0) ids.push("drive3");
+  return noticesFor(ids);
+}
+function renderList(){
+  var D = DAYS[currentDay], c = computeDay(currentDay);
+  $("dayTitle").textContent = D.date + "｜" + D.title;
+  $("items").innerHTML = D.legs.map(function(leg, i){
+    var r = c[i], A = SPOT_BY[leg.from], B = SPOT_BY[leg.to], warns = legWarns(leg), isSel = i === selected;
+    var head = '<button type="button" class="head" data-sel="' + i + '" aria-expanded="' + isSel + '">' +
+      '<span class="time">' + toHHMM(r.arrive) + '<small>' + toHHMM(r.depart) + ' 出發</small></span>' +
+      '<span><span class="name">' + esc(B.name) + '</span>' + (warns.length ? '<span class="warn-tag">⚠ 整修／封閉</span>' : '') +
+      '<br><span class="how"><span class="mode ' + leg.mode + '">' + MODE_TXT[leg.mode] + (leg.line ? "・" + esc(leg.line) : "") + '</span>從 ' + esc(A.name) + '，約 ' + leg.dur + ' 分' +
+      (r.stay ? '・停留 ' + r.stay + ' 分' : '') + '</span></span></button>';
+    var body = "";
+    if(isSel){
+      body += '<div class="detail">';
+      body += '<p class="navbtn"><a class="btn" href="' + navLink(leg.from, leg.to, leg.mode) + '" target="_blank" rel="noopener">📍 在 Google Maps 開啟導航' + (leg.mode === "rail" ? "（步行替代）" : "") + '</a></p>';
+      body += '<h4>怎麼前往</h4><div><span class="mode ' + leg.mode + '">' + MODE_TXT[leg.mode] + '</span>' + esc(A.name) + ' → ' + esc(B.name) + '，約 ' + leg.dur + ' 分鐘（預估）</div>';
+      if(leg.rail) body += '<div class="railnote">' + leg.rail + '</div>';
+      if(leg.note) body += '<div class="small">' + leg.note + '</div>';
+      if(leg.stayNote) body += '<div class="small">在這裡：' + esc(leg.stayNote) + '</div>';
+      warns.forEach(function(n){
+        body += '<div class="closure"><b class="t">⚠ ' + esc(n.title) + '</b><div class="small">期間：' + esc(n.period) + '　公告：' + esc(n.posted) + '</div><div>' + n.body + '</div>' +
+          (n.alt ? '<div><b>替代方案：</b>' + n.alt + '</div>' : '') + '<div class="src">來源：' + srcLinks(n.src) + '</div></div>';
+      });
+      [leg.to].concat(leg.extra || []).forEach(function(id, k){
+        var s = SPOT_BY[id]; if(!s) return;
+        if(s.tips.length) body += '<h4>' + (k ? esc(s.name) + '：' : '') + '網友提醒</h4>' + listHtml(s.tips);
+        if(s.book.length) body += '<h4>' + (k ? esc(s.name) + '：' : '') + '訂票／預約</h4>' + listHtml(s.book);
+        if(s.link) body += '<div><a href="' + s.link + '" target="_blank" rel="noopener">在 Google Maps 開啟整條路線</a></div>';
+      });
+      body += '</div>';
     }
-    var depInput = i === 0 ? '<span class="small">出發時間在上方「當天第一段出發」修改</span>'
-      : '<label>出發 <input type="time" data-dep="' + i + '" value="' + (st.dep[i] || toHHMM(r.depart)) + '"></label>' +
-        (r.overridden ? ' <button type="button" class="linkbtn" data-clear="' + i + '">改回自動</button>' : '');
-    return '<li class="leg leg-' + leg.mode + '">' +
-      '<div class="leg-time"><b>' + toHHMM(r.depart) + '</b> → <b>' + toHHMM(r.arrive) + '</b></div>' +
-      '<div class="leg-main"><div class="leg-title"><span class="mode m-' + leg.mode + '">' + MODE_TXT[leg.mode] + (leg.line ? "・" + esc(leg.line) : "") + '</span> ' +
-        esc(A.name) + ' → ' + esc(B.name) + '</div>' +
-      '<div class="small">約 ' + r.dur.min + ' 分鐘（' + r.dur.src + '）' + gInfo + (r.conflict ? ' <span class="tbd">這個出發時間比上一段抵達還早，請確認</span>' : '') + '</div>' +
-      (leg.rail ? '<div class="railnote">' + leg.rail + '</div>' : '') +
-      (leg.note ? '<div class="small">' + leg.note + '</div>' : '') +
-      '<div class="leg-ctrl">' + depInput +
-        ' <label>在目的地停留 <input type="number" min="0" max="600" step="5" data-stay="' + i + '" value="' + r.stay + '"> 分</label>' +
-        (leg.stayNote ? ' <span class="small">' + esc(leg.stayNote) + '</span>' : '') + '</div>' +
-      '<div class="leg-act"><button type="button" class="btn" data-focus="' + i + '">看路線</button> ' +
-        '<a href="' + navLink(leg.from, leg.to, leg.mode) + '" target="_blank" rel="noopener">在 Google Maps 開啟導航' + (leg.mode === "rail" ? "（步行替代）" : "") + '</a></div>' +
-      '</div></li>';
+    return '<li class="item m-' + leg.mode + (isSel ? " sel" : "") + '" id="item-' + i + '">' + head + body + '</li>';
   }).join("");
 }
 
-legListEl.addEventListener("change", function(e){
-  var st = dayState(currentDay), t = e.target;
-  if(t.hasAttribute("data-dep")){ if(t.value) st.dep[t.getAttribute("data-dep")] = t.value; else delete st.dep[t.getAttribute("data-dep")]; }
-  else if(t.hasAttribute("data-stay")){ var v = parseInt(t.value, 10); if(!isNaN(v) && v >= 0) st.stay[t.getAttribute("data-stay")] = v; }
-  else return;
-  savePlan(); renderPlanner();
+$("items").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-sel]"); if(!b) return;
+  selectLeg(parseInt(b.getAttribute("data-sel"), 10), true);
 });
-legListEl.addEventListener("click", function(e){
-  var b = e.target.closest("button"); if(!b) return;
-  if(b.hasAttribute("data-clear")){ delete dayState(currentDay).dep[b.getAttribute("data-clear")]; savePlan(); renderPlanner(); }
-  if(b.hasAttribute("data-focus")){ focusLeg(parseInt(b.getAttribute("data-focus"), 10)); }
-});
-document.getElementById("dayStart").addEventListener("change", function(e){
-  if(!e.target.value) return;
-  dayState(currentDay).start = e.target.value; savePlan(); renderPlanner();
-});
-document.getElementById("planReset").addEventListener("click", function(){
-  planState["d" + currentDay] = {start:null, dep:{}, stay:{}}; savePlan(); renderPlanner();
+$("dayTabs").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-day]"); if(!b) return;
+  Array.prototype.forEach.call($("dayTabs").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  currentDay = parseInt(b.getAttribute("data-day"), 10);
+  selectLeg(0, false);
+  $("items").parentNode.scrollTop = 0;
 });
 
-function setDay(d){
-  currentDay = d;
-  closeFocus();
-  renderPlanner();
-  applyMapFilter();
-  computeGoogleDurations(d);
-}
-bindTabs("mapTabs", setDay);
-
-/* ---------- Google Maps ---------- */
-var KEY_STORE = "alishan2027_gmaps_key";
-var map = null, markers = [], lines = [], mapsLoading = false, ds = null, dr = null, focusLine = null, focused = null;
-var statusEl = document.getElementById("mapStatus");
-var keyInput = document.getElementById("keyInput");
-function setStatus(t){ statusEl.textContent = t; }
-
-window.gm_authFailure = function(){
-  setStatus("Google Maps 拒絕了這個 key（可能沒啟用 Maps JavaScript API、沒綁帳單，或這個網址不在 key 的 HTTP referrer 限制裡）。請檢查後重新貼上。時間表和導航連結仍可使用。");
-};
-
-function loadMaps(key){
-  if(window.google && window.google.maps){ initMap(); return; }
-  if(mapsLoading) return;
-  mapsLoading = true;
-  setStatus("載入 Google Maps 中…");
-  window.__alishanInit = function(){ mapsLoading = false; initMap(); };
-  var sc = document.createElement("script");
-  sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&callback=__alishanInit&language=zh-TW&region=TW";
-  sc.async = true;
-  sc.onerror = function(){ mapsLoading = false; setStatus("無法載入 Google Maps（網路問題或被擋）。時間表和導航連結仍可使用。"); };
-  document.head.appendChild(sc);
+function selectLeg(i, userClick){
+  selected = i;
+  renderList();
+  var el = $("item-" + i);
+  if(userClick && el && el.scrollIntoView) el.scrollIntoView({block:"nearest", behavior:"smooth"});
+  showLeg();
 }
 
-function drawPath(ids){ return ids.map(function(id){ return {lat:SPOT_BY[id].lat, lng:SPOT_BY[id].lng}; }); }
-function lineOpts(mode){
-  var g = google.maps, o = {strokeColor:COLORS[mode], strokeOpacity:mode === "drive" ? .9 : 0, strokeWeight:4};
-  if(mode === "walk") o.icons = [{icon:{path:"M 0,-1 0,1", strokeOpacity:1, scale:3}, offset:"0", repeat:"12px"}];
-  if(mode === "rail") o.icons = [{icon:{path:g.SymbolPath.CIRCLE, fillOpacity:1, scale:2.5, strokeOpacity:1}, offset:"0", repeat:"10px"}];
-  return o;
+/* ---------- 右邊地圖：Google Maps 免金鑰嵌入 ---------- */
+var frame = $("mapFrame");
+function embedUrl(leg){
+  var B = SPOT_BY[leg.to];
+  if(leg.mode === "rail") return "https://maps.google.com/maps?q=" + encodeURIComponent(B.lat + "," + B.lng) + "&z=15&hl=zh-TW&output=embed";
+  return "https://maps.google.com/maps?saddr=" + encodeURIComponent(ll(leg.from)) + "&daddr=" + encodeURIComponent(ll(leg.to)) +
+    "&dirflg=" + (leg.mode === "drive" ? "d" : "w") + "&hl=zh-TW&output=embed";
 }
-
-function initMap(){
-  var g = google.maps;
-  if(map) return;
-  map = new g.Map(document.getElementById("map"), {center:{lat:23.515,lng:120.808}, zoom:14, mapTypeControl:false, streetViewControl:false});
-  var info = new g.InfoWindow();
-  SPOTS.forEach(function(s){
-    var m = new g.Marker({position:{lat:s.lat,lng:s.lng}, map:map, title:s.name,
-      label:{text:String(s.days[0]), color:"#fff", fontSize:"11px"},
-      icon:{path:g.SymbolPath.CIRCLE, scale:9, fillColor:DAYCOLORS[s.days[0]], fillOpacity:1, strokeColor:"#fff", strokeWeight:2}});
-    m.__days = s.days;
-    m.addListener("click", function(){
-      info.setContent('<div style="color:#111;font-size:14px"><b>' + esc(s.name) + '</b><br>Day ' + s.days.join("、") +
-        '<br><a href="' + gmLink(s) + '" target="_blank" rel="noopener">在 Google Maps 開啟</a> ・ <a href="#spot-' + s.id + '">看提醒</a></div>');
-      info.open({anchor:m, map:map});
-    });
-    markers.push(m);
-  });
-  // 全天總覽：每段畫示意線（開車段之後會換成實際路線）
-  Object.keys(DAYS).forEach(function(d){
-    DAYS[d].legs.forEach(function(leg, i){
-      var ids = leg.mode === "rail" ? (RAIL_PATHS[leg.from + ">" + leg.to] || [leg.from, leg.to]) : [leg.from, leg.to];
-      var l = new g.Polyline(Object.assign({map:map, path:drawPath(ids)}, lineOpts(leg.mode)));
-      l.__day = +d; l.__i = i;
-      lines.push(l);
-    });
-  });
-  try{ ds = new g.DirectionsService(); dr = new g.DirectionsRenderer({panel:document.getElementById("dirPanel")}); }catch(e){ ds = null; dr = null; }
-  setStatus("地圖已載入。點每一段的「看路線」可看逐步指引。");
-  applyMapFilter();
-  renderPlanner();
-  computeGoogleDurations(currentDay);
-}
-
-function legRequest(d, i, mode){
-  var leg = DAYS[d].legs[i], A = SPOT_BY[leg.from], B = SPOT_BY[leg.to], g = google.maps;
-  var req = {origin:{lat:A.lat,lng:A.lng}, destination:{lat:B.lat,lng:B.lng}, travelMode:g.TravelMode[mode]};
-  if(mode === "DRIVING"){
-    var c = computeDay(d);
-    var when = new Date(DAYS[d].date + "T" + toHHMM(c[i].depart) + ":00+08:00");
-    if(when.getTime() > Date.now()) req.drivingOptions = {departureTime:when, trafficModel:g.TrafficModel.BEST_GUESS};
+function showLeg(){
+  var leg = DAYS[currentDay].legs[selected]; if(!leg) return;
+  var A = SPOT_BY[leg.from], B = SPOT_BY[leg.to];
+  var url = embedUrl(leg);
+  if(frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+  $("dirTitle").textContent = (leg.mode === "rail" ? "搭乘說明：" : "路線：") + A.name + " → " + B.name;
+  var nav = '<a class="btn" href="' + navLink(leg.from, leg.to, leg.mode) + '" target="_blank" rel="noopener">📍 在 Google Maps 開啟導航' + (leg.mode === "rail" ? "（步行替代）" : "") + '</a>';
+  if(leg.mode === "rail"){
+    $("dirBody").innerHTML = '<div class="railnote">' + leg.rail + '</div><p class="small">小火車路線 Google 查不到，地圖顯示下車站「' + esc(B.name) + '」的位置。</p><p>' + nav + '</p>';
+  }else{
+    $("dirBody").innerHTML = '<p class="small">地圖上是 Google 的' + (leg.mode === "drive" ? "開車" : "步行") + '路線與時間。' +
+      (leg.mode === "walk" ? "園區步道 Google 不一定有資料，可能繞車道，請以現場指標為準。" : "Google 的時間是依目前路況，不是當天的。") +
+      '逐步指引請按下面按鈕，手機會直接開 Google Maps App。</p><p>' + nav + '</p>';
   }
-  return req;
 }
 
-var durQueue = [], durBusy = false;
-function computeGoogleDurations(d){
-  if(!map || !ds || d === 0) return;
-  DAYS[d].legs.forEach(function(leg, i){
-    if(leg.mode === "rail" || gdur[d + "-" + i]) return;
-    durQueue.push([d, i]);
-  });
-  pumpDur();
-}
-function pumpDur(){
-  if(durBusy || !durQueue.length) return;
-  durBusy = true;
-  var job = durQueue.shift(), d = job[0], i = job[1], leg = DAYS[d].legs[i];
-  var mode = leg.mode === "drive" ? "DRIVING" : "WALKING";
-  ds.route(legRequest(d, i, mode), function(res, st){
-    if(st === "OK" && res.routes[0]){
-      var lg = res.routes[0].legs[0], sec = (lg.duration_in_traffic || lg.duration).value;
-      var min = Math.max(1, Math.round(sec / 60));
-      // 步道 Google 常沒有資料：差距超過 2 倍就沿用預估
-      var used = leg.mode === "drive" || (min <= leg.dur * 2 && min >= leg.dur / 2);
-      gdur[d + "-" + i] = {min:min, text:(lg.duration_in_traffic || lg.duration).text, dist:lg.distance.text, used:used, mode:mode};
-      if(leg.mode === "drive"){
-        lines.forEach(function(l){ if(l.__day === d && l.__i === i) l.setPath(res.routes[0].overview_path); });
-      }
-      if(d === currentDay) renderPlanner();
-    }else if(st === "REQUEST_DENIED"){
-      setStatus("Directions API 沒有啟用或 key 不允許（REQUEST_DENIED）：時間沿用預估，逐步指引無法顯示，請用導航連結。");
-      durQueue = [];
-    }
-    setTimeout(function(){ durBusy = false; pumpDur(); }, 250);
-  });
-}
+/* ---------- 更多 抽屜 ---------- */
+var more = $("more"), overlay = $("moreOverlay");
+function openMore(){ more.hidden = false; overlay.hidden = false; }
+function closeMore(){ more.hidden = true; overlay.hidden = true; }
+$("openMore").addEventListener("click", openMore);
+$("closeMore").addEventListener("click", closeMore);
+overlay.addEventListener("click", closeMore);
 
-function closeFocus(){
-  focused = null;
-  document.getElementById("legFocus").hidden = true;
-  if(dr) dr.setMap(null);
-  if(focusLine){ focusLine.setMap(null); focusLine = null; }
-  if(map) applyMapFilter();
+/* ---------- 待辦 ---------- */
+var TODOS = [
+ {id:"hotel",   when:"現在",            t:"訂萬國別館 1/18、1/19 兩晚（兩間雙人或一間四人），同時問：停車、住宿車輛進出收費、提早寄放行李、退房時間、有沒有代訂觀星。"},
+ {id:"brother", when:"現在",            t:"和哥哥確認：1/18 幾點從清水／沙鹿出發；1/20 幾點到萬國別館接人；油錢過路費怎麼分。提醒他台18線 70.1K 平日 07–17 時有施工管制。"},
+ {id:"star",    when:"現在",            t:"查「星遊阿里山」觀星營各梯次日期與名額，以及 1/19 晚上有沒有可參加的觀星導覽。"},
+ {id:"student", when:"出發前",          t:"確認誰有學生證，有的人帶著（門票學生票 100 元）。"},
+ {id:"acct",    when:"1/4 前",          t:"先在林鐵網訂系統確認可以登入、知道付款方式，四人身分證字號準備好。"},
+ {id:"zhaoping",when:"1/4（一）06:00", t:"（選擇性）訂 1/18 沼平線。"},
+ {id:"zhushan", when:"1/5（二）06:00", t:"<b>搶 1/19 祝山線（阿里山→祝山，去回程）4 張</b>；同時可訂 1/19 神木線。訂完立刻付款。"},
+ {id:"pickup",  when:"付款後",          t:"到 7-11 ibon 或林鐵車站領紙本車票（支線沒有電子票）。"},
+ {id:"weather", when:"1/11–1/17",      t:"每天看氣象署低溫特報、台18線路況、林業保育署步道公告（巨木群棧道、觀日步道、塔山步道）。"},
+ {id:"chain",   when:"1/15 前後",       t:"若有寒流：和哥哥討論雪鏈或改期。"},
+ {id:"notice",  when:"1/18 16:30",      t:"查隔天祝山線發車時間，設鬧鐘。"}
+];
+var TODO_KEY = "alishan2027_todo_v1";
+var todoState = {};
+try{ todoState = JSON.parse(sget(TODO_KEY) || "{}") || {}; }catch(e){ todoState = {}; }
+function renderTodo(){
+  var done = 0;
+  $("todoList").innerHTML = TODOS.map(function(x){
+    var c = !!todoState[x.id]; if(c) done++;
+    return '<label class="' + (c ? "done" : "") + '"><input type="checkbox" data-id="' + x.id + '"' + (c ? " checked" : "") + '><span class="txt"><span class="when">' + esc(x.when) + '</span>' + x.t + '</span></label>';
+  }).join("");
+  $("todoCount").textContent = "已完成 " + done + "／" + TODOS.length + "。";
 }
-document.getElementById("legBack").addEventListener("click", closeFocus);
-document.getElementById("legModes").addEventListener("click", function(e){
-  var b = e.target.closest("button[data-mode]"); if(!b || !focused) return;
-  showLegRoute(focused.i, b.getAttribute("data-mode"));
+$("todoList").addEventListener("change", function(e){
+  var id = e.target.getAttribute("data-id"); if(!id) return;
+  todoState[id] = e.target.checked; sset(TODO_KEY, JSON.stringify(todoState)); renderTodo();
 });
+$("todoReset").addEventListener("click", function(){ todoState = {}; sdel(TODO_KEY); renderTodo(); });
+renderTodo();
 
-function focusLeg(i){
-  var leg = DAYS[currentDay].legs[i];
-  focused = {i:i};
-  var box = document.getElementById("legFocus");
-  box.hidden = false;
-  document.getElementById("legFocusTitle").textContent = SPOT_BY[leg.from].name + " → " + SPOT_BY[leg.to].name;
-  document.getElementById("legModes").hidden = leg.mode === "rail";
-  showLegRoute(i, leg.mode === "drive" ? "DRIVING" : leg.mode === "walk" ? "WALKING" : "RAIL");
-  var mapEl = document.getElementById("map-sec");
-  if(mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({behavior:"smooth", block:"start"});
-}
-
-function showLegRoute(i, mode){
-  var leg = DAYS[currentDay].legs[i], panel = document.getElementById("dirPanel"), sum = document.getElementById("legFocusSummary");
-  Array.prototype.forEach.call(document.querySelectorAll("#legModes button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false"); });
-  var link = navLink(leg.from, leg.to, mode === "DRIVING" ? "drive" : "walk");
-  if(mode === "RAIL"){
-    if(dr) dr.setMap(null);
-    sum.innerHTML = "小火車路段 Google 查不到，地圖畫起站到終站的示意線。";
-    panel.innerHTML = '<div class="railnote">' + leg.rail + '</div><p><a href="' + link + '" target="_blank" rel="noopener">步行替代路線（Google Maps）</a></p>';
-    if(map){
-      lines.forEach(function(l){ l.setVisible(false); });
-      if(focusLine) focusLine.setMap(null);
-      var ids = RAIL_PATHS[leg.from + ">" + leg.to] || [leg.from, leg.to];
-      focusLine = new google.maps.Polyline(Object.assign({map:map, path:drawPath(ids)}, lineOpts("rail"), {strokeOpacity:.5, strokeWeight:5}));
-      var b = new google.maps.LatLngBounds(); drawPath(ids).forEach(function(p){ b.extend(p); }); map.fitBounds(b, 60);
-    }
-    return;
-  }
-  if(!map || !ds){
-    sum.innerHTML = "要貼上 API key 才能在這裡看逐步指引。現在可以直接開 Google Maps：";
-    panel.innerHTML = '<p><a class="btn" href="' + link + '" target="_blank" rel="noopener">在 Google Maps 開啟導航</a></p>';
-    return;
-  }
-  lines.forEach(function(l){ l.setVisible(false); });
-  if(focusLine){ focusLine.setMap(null); focusLine = null; }
-  panel.innerHTML = "";
-  sum.textContent = "計算路線中…";
-  ds.route(legRequest(currentDay, i, mode), function(res, st){
-    if(st === "OK"){
-      dr.setMap(map);
-      dr.setPanel(panel);
-      dr.setDirections(res);
-      var lg = res.routes[0].legs[0];
-      sum.innerHTML = (mode === "DRIVING" ? "開車" : "步行") + "：" + esc(lg.distance.text) + "，約 " + esc((lg.duration_in_traffic || lg.duration).text) +
-        (mode === "WALKING" && leg.mode === "walk" ? "。園區步道 Google 不一定有資料，路線可能繞到車道，請以現場指標為準。" : "") +
-        ' <a href="' + link + '" target="_blank" rel="noopener">在 Google Maps 開啟導航</a>';
-    }else{
-      dr.setMap(null);
-      sum.innerHTML = "Google 算不出這段路線（" + esc(st) + "）。可能是步道沒有路線資料，或 Directions API 未啟用。";
-      panel.innerHTML = '<p><a class="btn" href="' + link + '" target="_blank" rel="noopener">在 Google Maps 開啟導航</a></p>';
-      var l = new google.maps.Polyline(Object.assign({map:map, path:drawPath([leg.from, leg.to])}, lineOpts(leg.mode)));
-      focusLine = l;
-    }
-  });
-}
-
-function applyMapFilter(){
-  if(!map) return;
-  var g = google.maps, b = new g.LatLngBounds(), n = 0;
-  markers.forEach(function(m){
-    var on = currentDay === 0 || m.__days.indexOf(currentDay) >= 0;
-    m.setVisible(on);
-    // 縮放範圍不含台中起點，避免山上景點縮太小（Day 3 例外）
-    if(on && (currentDay === 3 || m.getTitle().indexOf("清水") < 0)){ b.extend(m.getPosition()); n++; }
-  });
-  lines.forEach(function(l){ l.setVisible(!focused && (currentDay === 0 || l.__day === currentDay)); });
-  if(n && !focused) map.fitBounds(b, 40);
-}
-
-document.getElementById("keySave").addEventListener("click", function(){
-  var k = keyInput.value.trim();
-  if(!k){ setStatus("請先貼上 API key。"); return; }
-  if(!sset(KEY_STORE, k)) setStatus("瀏覽器不允許儲存（例如無痕模式），這次仍會載入，但下次要重貼。");
-  loadMaps(k);
-});
-document.getElementById("keyClear").addEventListener("click", function(){
-  sdel(KEY_STORE); keyInput.value = "";
-  setStatus("已清除儲存的 key。重新整理頁面後地圖會消失。");
-});
-renderPlanner();
-var saved = sget(KEY_STORE);
-if(saved){ keyInput.value = saved; loadMaps(saved); }
+/* ---------- 啟動：Day 1、第一項已選取 ---------- */
+try{ if(window.matchMedia && window.matchMedia("(max-width:860px)").matches) $("dirBox").open = false; }catch(e){}
+renderList();
+showLeg();
 })();
 
 </script>
