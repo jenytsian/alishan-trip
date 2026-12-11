@@ -93,6 +93,8 @@ table.tix input{width:18px;height:18px}
   .dirbody{max-height:22vh}
   .listcol{border-right:0;overflow:visible}
   header.top .next{display:none}
+  .rtabs{padding:5px 6px;gap:2px}
+  .rtabs button{padding:4px 7px;font-size:.8rem}
 }
 
 /* ---------- 清單 ---------- */
@@ -153,13 +155,28 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
 .notice .meta{font-size:.8rem;color:var(--muted)}
 
 [hidden]{display:none !important}
+
+/* ---------- v4：公車、遊園車、提醒分類、交通表 ---------- */
+.item.m-bus{border-left-color:#1f6fb2}.item.m-ebus{border-left-color:#b07d00}
+.mode.bus{background:#1f6fb2}.mode.ebus{background:#b07d00}
+.tipcat h5{font-size:.8rem;margin:8px 0 0;color:var(--accent)}
+.tipcat ul{margin-top:.1em}
+details.daycommon{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:6px 12px;margin:4px 0 8px;font-size:.9rem}
+details.daycommon summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details.daycommon ul{padding-left:1.2em;margin:.2em 0}
+.notice .impact{margin:3px 0;padding:3px 8px;background:var(--sel);border-radius:5px}
+table.trans{min-width:980px}
+table.trans tr[data-jump]{cursor:pointer}
+table.trans tr[data-jump]:hover td{background:var(--sel)}
+.scrollpane h3{font-size:1rem;margin:1em 0 .3em}
+.scrollpane .card h4{margin:.2em 0 .3em;font-size:.95rem}
 </style>
 </head>
 <body>
 
 <header class="top">
   <h1>阿里山 1/18–1/20</h1>
-  <div class="next">下一步：<b>2027/1/5（二）06:00 搶 1/19 祝山線</b>・有 4 項整修／施工管制會影響行程（☰ 更多 → 最新公告）</div>
+  <div class="next">下一步：<b>2026/12/22（二）00:00 搶 1/20 7322 公車</b> → 1/4（一）06:00 沼平線 → <b>1/5（二）06:00 祝山線＋神木線</b>・現在就打電話問遊園車 1/18 觀星線</div>
   <div class="acts">
     <button type="button" id="openMore">☰ 更多</button>
   </div>
@@ -173,13 +190,15 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
       <button data-day="3" aria-pressed="false">Day 3｜1/20（三）</button>
     </div>
     <div class="dayhead"><span id="dayTitle"></span></div>
+    <div id="dayCommon"></div>
     <ol class="items" id="items"></ol>
-    <p class="small">時間照行程排定，車程與步行時間是預估；小火車依當日公告。點任一項，右邊地圖會顯示 Google 的路線。座標來自 OpenStreetMap。</p>
+    <p class="small">時間照行程排定、寫死不推算；步行時間除了標「Google」的都是預估。小火車、遊園車以當日公告為準。點任一項，右邊地圖會顯示 Google 路線。座標來自 OpenStreetMap。</p>
   </section>
 
-  <section class="mapcol" aria-label="地圖、票券與行李">
+  <section class="mapcol" aria-label="地圖、交通、票券與行李">
     <div class="rtabs" id="rTabs" role="tablist">
       <button type="button" role="tab" data-pane="map" aria-selected="true">🗺 地圖</button>
+      <button type="button" role="tab" data-pane="trans" aria-selected="false">🚌 交通</button>
       <button type="button" role="tab" data-pane="tickets" aria-selected="false">🎫 要買的票</button>
       <button type="button" role="tab" data-pane="pack" aria-selected="false">🎒 要帶的東西</button>
     </div>
@@ -190,12 +209,19 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
         <div class="dirbody" id="dirBody"></div>
       </details>
     </div>
+    <div class="pane scrollpane" id="pane-trans" role="tabpanel" hidden>
+      <h2>🚌 三天所有移動（四人）</h2>
+      <p class="small">山上只走路、搭小火車和遊園車；哥哥只負責 Day 1 送上山、Day 3 在嘉義接。班次是目前公告的班表，<span class="tbd">2027 年 1 月班表待確認</span>的會寫出來。點任一列會跳到那一段行程。</p>
+      <div class="scroll"><table class="tix trans"><thead><tr><th>日期</th><th>時間</th><th>從哪裡</th><th>到哪裡</th><th>交通方式</th><th>班次</th><th class="num">費用（4 人）</th><th>要不要先買票</th></tr></thead><tbody id="transBody"></tbody></table></div>
+      <h3>山上交通工具一覽</h3>
+      <div id="transInfo"></div>
+    </div>
     <div class="pane scrollpane" id="pane-tickets" role="tabpanel" hidden>
       <h2>🎫 要買的票（四人）</h2>
       <p class="small">勾選存在這台瀏覽器。金額標「估算」的是依網路資料推估或還沒確認；查詢日期 2026/12/12。</p>
       <div class="scroll"><table class="tix"><thead><tr><th></th><th>票種</th><th>哪一天用</th><th>張數</th><th>單價</th><th class="num">合計</th><th>去哪裡買／訂</th><th>什麼時候開賣</th><th>取紙本票？</th></tr></thead><tbody id="tixBody"></tbody></table></div>
       <p class="small" id="tixCount"></p>
-      <p class="small">另外自備：三天餐飲每人約 1,200–1,800、伴手禮每人約 300–600（原草稿估算）；哥哥的油錢、過路費大家自己討論。原本的台鐵、公車費用已刪除。</p>
+      <p class="small">另外自備：三天餐飲每人約 1,200–1,800、伴手禮每人約 300–600（原草稿估算）；哥哥的油錢、過路費大家自己討論。</p>
     </div>
     <div class="pane scrollpane" id="pane-pack" role="tabpanel" hidden>
       <h2>🎒 要帶的東西</h2>
@@ -209,166 +235,88 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
 <div class="overlay" id="moreOverlay" hidden></div>
 <aside class="drawer" id="more" hidden aria-label="更多資訊">
   <div class="drawer-head"><b>更多資訊</b><button type="button" class="btn ghost" id="closeMore">關閉 ✕</button></div>
-  <nav><a href="#notices">最新公告</a><a href="#todo">搶票／待辦</a><a href="#tips">提醒事項</a><a href="#driver">給哥哥</a><a href="#budget">預算／打包</a><a href="#links">官方連結</a></nav>
+  <nav><a href="#notices">最新公告</a><a href="#todo">搶票／待辦</a><a href="#common">全程共同提醒</a><a href="#tips">訂票規則</a><a href="#driver">給哥哥</a><a href="#links">官方連結</a></nav>
   <p class="small">資料查詢日期：2026/12/11–12/12。標示 <span class="tbd">待確認</span> 的是查不到官方資訊或 2027 年尚未公布。</p>
 
-  <h2 id="notices">最新公告：整修／封閉／管制</h2>
-  <p class="small">查詢日期 2026/12/12。以林業保育署、林鐵處、阿里山國家風景區管理處、公路局公告為主，必要時參考新聞。出發前一週請再查一次。</p>
+  <h2 id="notices">最新公告（由新到舊）</h2>
+  <p class="small">查詢 2026/12/12。逐一翻過近三個月：林業保育署嘉義分署（新聞稿、業務公告）、阿里山林鐵處（最新消息、支線時刻表、訂票說明）、台灣好行阿里山線、阿里山國家風景區管理處、山林悠遊網遊樂區頁與祝山林道頁。嘉義縣公車處、公路局近三個月<b>查無</b>影響 1/18–1/20 的公告；<b>寒假／春節疏運</b>也查無（2027 春節在 2 月初，不在行程內）。出發前一週再查一次。</p>
   <div id="noticeList"></div>
 
-<h2 id="todo">訂票／待辦清單</h2>
-<p class="small">勾選狀態存在這台瀏覽器（localStorage）。<span id="todoCount"></span></p>
-<div class="card todo" id="todoList"></div>
-<button class="btn ghost" id="todoReset" type="button">清除所有勾選</button>
+  <h2 id="todo">訂票／待辦清單</h2>
+  <p class="small">勾選狀態存在這台瀏覽器（localStorage）。<span id="todoCount"></span></p>
+  <div class="card todo" id="todoList"></div>
+  <button class="btn ghost" id="todoReset" type="button">清除所有勾選</button>
 
-<!-- ============ 提醒 ============ -->
-<h2 id="tips">提醒事項（已查證）</h2>
+  <h2 id="common">全程共同提醒</h2>
+  <p class="small">三天都用得到的提醒集中在這裡，行程各項不再重複；每天專屬的放在該天最上面的「今日共同提醒」。</p>
+  <div id="commonList"></div>
 
-<div class="card">
-<h3>祝山線怎麼訂、何時搶</h3>
-<ul class="tight">
-<li>網路訂票：乘車日<b>前 14 日</b>到前 1 日可訂，每天 <b>06:00–24:00</b> 開放；祝山線訂隔天的票，最晚前一天中午 12:00。</li>
-<li>週一可訂到「次次週一」，週五、週六有延長規則，但都輪不到 1/19（二）。所以 1/19 的祝山線是 <b>2027/1/5（二）06:00</b> 開賣。</li>
-<li>每個身分證字號每乘車日最多訂 6 張（四人一個人訂即可，去回程可同時訂）。</li>
-<li>訂完要在系統顯示的期限內付款，逾期自動取消；一個月累計 3 次逾期會停權 6 個月。</li>
-<li>支線（祝山、沼平、神木）<b>沒有電子車票</b>，要領紙本：林鐵車站（帶訂票證件正本＋預約號）或 7-11 ibon。ibon 每張收 10 元手續費、每筆最多 6 張（2027 元旦新聞所述）。</li>
-<li>現場售票：乘車日前 12 天起在嘉義、北門、竹崎、奮起湖等站賣；阿里山站 1F 在當天開車前 30 分鐘賣當日票（人多時可能限張數）。</li>
-<li>發車時間：前一天 16:30 公告。</li>
-</ul>
-<p class="src">來源：<a href="https://afrch.forest.gov.tw/0000270" target="_blank" rel="noopener">林鐵處 售票說明</a>、<a href="https://news.tvbs.com.tw/life/4061343" target="_blank" rel="noopener">TVBS 2026/12/6</a>（查詢 2026/12/11）</p>
-</div>
+  <!-- ============ 訂票規則 ============ -->
+  <h2 id="tips">訂票規則（已查證）</h2>
 
-<div class="card">
-<h3>沼平線、神木線</h3>
-<ul class="tight">
-<li>訂票規則同上：前 14 日、每天 06:00 開放。1/18 的沼平線 1/4（一）06:00 開賣；1/19 的神木線 1/5（二）06:00。</li>
-<li>網友整理：沼平線約 6 分鐘、首班 09:00；神木線約 7 分鐘、首班 09:40；兩線單程全票 100 元、祝山線 150 元。<span class="tbd">2027 年 1 月時刻待確認</span></li>
-<li>兩線距離都很短，走路也到得了；沒搶到票不影響行程。</li>
-</ul>
-<p class="src">來源：<a href="https://afrch.forest.gov.tw/0000270" target="_blank" rel="noopener">林鐵處 售票說明</a>、<a href="https://bunnyann.tw/alishango/" target="_blank" rel="noopener">小兔小安 2026/11/1</a></p>
-</div>
+  <div class="card">
+  <h3>林鐵支線（祝山、沼平、神木線）怎麼訂</h3>
+  <ul class="tight">
+  <li>網路訂票：乘車日<b>前 14 日</b>到前 1 日可訂，每天 <b>06:00–24:00</b> 開放；祝山線訂隔天的票，最晚前一天中午 12:00。</li>
+  <li>1/18 沼平線 → <b>2027/1/4（一）06:00</b>；1/19 祝山線、神木線 → <b>2027/1/5（二）06:00</b>。</li>
+  <li>每個身分證字號每乘車日最多訂 6 張，去回程可同時訂。訂完要在期限內付款，逾期自動取消；一個月 3 次逾期停權 6 個月。</li>
+  <li>支線<b>沒有電子車票</b>，要領紙本：林鐵車站（證件正本＋預約號）或 7-11 ibon（每張 10 元手續費）。</li>
+  <li>票價：祝山線全票 150、半票 75；沼平線、神木線全票 100、半票 50。</li>
+  <li>現場：阿里山站 2F 08:30–16:30；1F 在祝山線開車前 30 分鐘賣當日票。</li>
+  </ul>
+  <p class="src">來源：<a href="https://afrch.forest.gov.tw/0000270" target="_blank" rel="noopener">林鐵處 售票說明</a>（頁面未標日期，查詢 2026/12/11）、<a href="https://news.tvbs.com.tw/life/4061343" target="_blank" rel="noopener">TVBS 2026/12/6</a></p>
+  </div>
 
-<div class="card">
-<h3>森林遊樂區門票與停車（自用車）</h3>
-<ul class="tight">
-<li>門票：全票 300 元；<b>本國籍持證件 200 元</b>；本國籍<b>有學生證可買學生票 100 元</b>（記得帶學生證）。</li>
-<li>停車：小客車 100 元、機車 20 元；第二停車場在商店區、旅客中心旁。停滿時官方建議停台18線路邊再走進去。</li>
-<li>官方頁面寫「小客車可到旅舍區及旅客服務中心前停車場」。住宿旅客的車是否每次進出都收費、住兩晚怎麼算 <span class="tbd">待向萬國別館／收費口確認</span>。</li>
-<li>哥哥第一天只送人、第三天只接人，駕駛要不要買門票、停車費怎麼算 <span class="tbd">待確認</span>（可問服務中心 05-2679917）。</li>
-<li>遊樂區 24 小時開放；園區禁止寵物、禁止無人機。</li>
-</ul>
-<p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網 阿里山國家森林遊樂區</a>（查詢 2026/12/11）</p>
-</div>
+  <div class="card">
+  <h3>台灣好行 7322（Day 3 下山）怎麼訂</h3>
+  <ul class="tight">
+  <li>阿里山轉運站 → 臺鐵嘉義站：上午直達只有 <b>11:40（7322）→ 14:10</b>；09:10 那班（7322A）是不同路線、不搭；下一班 12:40（7322C）→ 15:10。</li>
+  <li>票價：現金 244、電子票證 214（頁面標全／半票用底色區分，文字看不出，<span class="tbd">以全票估算</span>）。</li>
+  <li>座位預約：搭乘日前 <b>29 天 00:00</b> 開放 → 1/20 的車 <b>2026/12/22（二）00:00</b>。網友說 FamiPort 已停止劃位，用官方阿里山線線上預約（網友文章，<span class="tbd">網址以台灣好行官網為準</span>）。</li>
+  <li>發車前 10 分鐘出示 QR Code 報到，前 5 分鐘未報到釋出座位（網友文章）。沒預約可現場排隊候補，上車刷卡或投現金。</li>
+  <li>時刻表頁面沒有寫起適用日期，寫明「中途站點僅為預估時間，遇施工或車輛管制將延遲」。</li>
+  </ul>
+  <p class="src">來源：<a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0008" target="_blank" rel="noopener">台灣好行 阿里山線時刻表</a>（查詢 2026/12/12）、<a href="https://picnicstory.tw/alishan-travel-guide/" target="_blank" rel="noopener">野餐故事 阿里山交通</a>（文章未標日期）</p>
+  </div>
 
-<div class="card">
-<h3>萬國別館：位置與停車</h3>
-<ul class="tight">
-<li>在森林遊樂區內的旅館街，嘉義縣阿里山鄉中正村 45 號，走到阿里山車站約 5–10 分鐘。</li>
-<li>網友 2026/3：門前有少量車位，滿了可停坡道下方路邊車格，住宿旅客免費。實際規定<span class="tbd">待向旅館確認</span>。</li>
-<li>沒有電梯；房間沒有暖氣但有電熱毯；熱水 16:00–隔天 09:00；早餐在合作餐廳。</li>
-<li>能不能提早寄放行李、退房時間、四人房價格 <span class="tbd">待打電話確認</span>。</li>
-</ul>
-<p class="src">來源：<a href="https://tingandkao.com/alishan-wankou-hotel/" target="_blank" rel="noopener">Ting &amp; Kao 2026/3</a>、<a href="https://dancinglamb777.blogspot.com/2026/04/alishan-hotel.html" target="_blank" rel="noopener">跳舞羊 2026/4</a>、<a href="https://uptogo.com.tw/旅遊/萬國別館/" target="_blank" rel="noopener">uptogo</a></p>
-</div>
+  <div class="card">
+  <h3>森林遊樂區門票</h3>
+  <ul class="tight">
+  <li>全票 300；<b>本國籍持證件 200</b>；本國籍<b>有學生證可買學生票 100</b>（記得帶學生證）。</li>
+  <li>Day 1 哥哥開車進園區放人：駕駛要不要買票、車輛要不要付費 <span class="tbd">待確認</span>（服務中心 05-2679917）。Day 3 哥哥不上山。</li>
+  <li>遊樂區 24 小時開放；禁止寵物、禁止無人機。</li>
+  </ul>
+  <p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網 阿里山國家森林遊樂區</a>（頁面未標日期，查詢 2026/12/12）</p>
+  </div>
 
-<div class="card">
-<h3>塔山步道／眠月線開放路段</h3>
-<ul class="tight">
-<li>2026/6/25 公告：塔山步道 0K–2K（與眠月線共線）7–8 月施工、<b>9/1 開放通行</b>；<b>2K–3.5K 封閉到 2027 年 6 月底</b>。</li>
-<li>網友 2026/10 實走：塔山步道只開放到 2K 木平台。所以你們 1/18 只走到 2K 平台就折返。</li>
-<li>從 2K 往眠月線方向會進入一葉蘭自然保留區，要事先申請（5–60 天前），一般遊客不要進入。</li>
-<li>祝山線仍在營運，<b>不要走鐵軌</b>，十字分道附近容易誤下鐵軌，違反鐵路法可罰 1–5 萬元。</li>
-<li>出發前一週再看一次嘉義分署公告，施工進度可能變動。</li>
-</ul>
-<p class="src">來源：<a href="https://hike.taiwan.gov.tw/news_0_1.aspx?id=4832" target="_blank" rel="noopener">台灣山林悠遊網 公告</a>、<a href="https://www.cna.com.tw/news/aloc/202606250156.aspx" target="_blank" rel="noopener">中央社 2026/6/25</a>、<a href="https://travel.yam.com/article/141437" target="_blank" rel="noopener">蕃新聞 眠月線攻略 2026/10/30</a></p>
-</div>
+  <!-- ============ 給哥哥 ============ -->
+  <h2 id="driver">給開車的哥哥</h2>
+  <div class="card">
+  <ul class="tight">
+  <li><b>Day 1（1/18 一）送上山</b>：國道 1 號嘉義交流道或國道 3 號中埔交流道 → 台18線 → 88.2K 遊樂區，到萬國別館<b>門前臨停讓大家下車卸行李</b>，然後自行下山。</li>
+  <li><b>Day 3（1/20 三）不用上山</b>：約 <b>14:10 到臺鐵嘉義站</b>（7322 公車下車處）接四個人，去嘉義市區吃午餐，再開回台中。公車走台18線、會遇到施工管制，<b>到站可能晚 20–30 分鐘</b>，用電話聯絡。</li>
+  <li><b>台18線 70.1K 福山明隧道</b>：2026/12/7–2027/6/22 平日 07:00–17:00 管制，每 20 分鐘放行一次；1/18 上山約 09:30、下山約 11:00 都會遇到，各多留 30 分鐘。另有 38.5K、58.5K、60.3K 單線雙向。</li>
+  <li><b>霧、結冰</b>：午後多濃霧，開霧燈、降速；寒流時 85K–95K 可能結冰、限掛雪鏈。出發前一天看氣象署低溫特報與公路局路況（1968）。</li>
+  <li><b>彎道</b>：台18線彎很多，容易暈車的人坐前座、先吃藥；長下坡用低檔。</li>
+  <li><b>加油</b>：山上加油站位置 <span class="tbd">待確認</span>，在嘉義平地加滿再上山。</li>
+  </ul>
+  <p class="src">來源：<a href="https://www.ali-nsa.net/zh-tw/event/news/2584" target="_blank" rel="noopener">阿里山管理處 台18線管制彙整（2026/12/8 更新）</a>、<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網</a>、<a href="https://cars.tvbs.com.tw/life/168897" target="_blank" rel="noopener">TVBS 公路局結冰提醒</a></p>
+  </div>
 
-<div class="card">
-<h3>1 月中旬日出日落</h3>
-<ul class="tight">
-<li>1/18–1/20 天文日出約 <b>06:41</b>、日落約 <b>17:34</b>（以北緯 23.51°、東經 120.80° 用 NOAA 公式計算，海平面值）。</li>
-<li>阿里山看日出要等太陽越過玉山山脈，實際看到會更晚。官方預估 2027/1/1 阿里山日出 07:05，1/19 應該也在 07:00 前後。</li>
-<li>以前一天 16:30 公告的祝山線發車時間為準。</li>
-</ul>
-<p class="src">來源：自行計算；<a href="https://news.tvbs.com.tw/life/4061343" target="_blank" rel="noopener">TVBS 2026/12/6（元旦預估日出）</a>；官方天文資料可查 <a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a></p>
-</div>
+  <p><button type="button" class="btn" data-goto="trans">🚌 看三天交通</button> <button type="button" class="btn ghost" data-goto="tickets">🎫 看要買的票</button> <button type="button" class="btn ghost" data-goto="pack">🎒 看要帶的東西</button></p>
 
-<div class="card">
-<h3>觀星導覽怎麼報名</h3>
-<ul class="tight">
-<li>找到的唯一 2027 年冬季活動：林業保育署嘉義分署與嘉義市天文協會的「星遊阿里山」觀星生態體驗營，2027 年 1–3 月三梯次，<b>兩天一夜、每人 3,300 元</b>，2026/12/5 09:00 已開放網路報名。</li>
-<li>它是兩天一夜的套裝營隊，各梯次日期、會不會剛好 1/18–19 <span class="tbd">待確認</span>，可以向主辦的嘉義市天文協會詢問（聯絡方式見報導或報名網站）。</li>
-<li>阿里山賓館曾有住宿送「小笠原山夜遊觀星」，但已過期；萬國別館有沒有代訂觀星 <span class="tbd">查不到，待打電話問</span>。</li>
-<li>如果都沒有：天氣好時在沼平或旅館附近自己看星星也可以，但夜間山路暗又冷，不要自己走到小笠原山。</li>
-</ul>
-<p class="src">來源：<a href="https://n.yam.com/Article/20261204301625" target="_blank" rel="noopener">蕃新聞 2026/12/4</a>、<a href="https://news.ltn.com.tw/news/life/breakingnews/5662551" target="_blank" rel="noopener">自由時報</a>、<a href="https://www.storm.mg/article/11143068" target="_blank" rel="noopener">風傳媒（阿里山賓館專案）</a></p>
-</div>
-
-<div class="card">
-<h3>1 月低溫、結冰、雪鏈</h3>
-<ul class="tight">
-<li>官方：遊樂區年均溫 10.6°C，冬季最低可到 −1.8°C；早晚溫差大、<b>午後多濃霧</b>。</li>
-<li>氣象署 1991–2020 資料：阿里山 12–2 月平均約 6.5–8°C（網站整理）。清晨看日出時體感更低。</li>
-<li>寒流時，公路局曾預警台18線 <b>85K–95K</b> 高山路段可能結冰或有冰霰，可能<b>限掛雪鏈通行</b>甚至預警性封閉。</li>
-<li>出發前 3 天看氣象署低溫特報；有寒流就問哥哥要不要帶雪鏈、或延後。台18線是否已有 2027 年 1 月的管制公告 <span class="tbd">待確認</span>。</li>
-</ul>
-<p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網</a>、<a href="https://www.tripool.app/articles/chiayi-alishan-weather" target="_blank" rel="noopener">tripool 阿里山天氣</a>、<a href="https://cars.tvbs.com.tw/life/168897" target="_blank" rel="noopener">TVBS 公路局結冰提醒</a></p>
-</div>
-
-<div class="card">
-<h3>台18線塞車與上山車程（施工管制見「最新公告」）</h3>
-<ul class="tight">
-<li>官方：國道 3 號中埔交流道或國道 1 號嘉義交流道接台18線，到 88.2K（遊樂區）不到兩小時。</li>
-<li>易塞時段：花季（約 3–4 月）例假日 06:00–11:00 有小型車管制；1 月不在花季。週一上山、週三下山，都不是假日，<b>塞車機率低</b>。</li>
-<li>遊樂區內外小客車停車位約 744 位，假日停滿會在 66K 勸導（新聞資料）。</li>
-<li>出發前看公路局即時路況或打 1968。1 月是否有其他施工管制 <span class="tbd">待確認</span>。</li>
-</ul>
-<p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網</a>、<a href="https://health.tvbs.com.tw/life/361507" target="_blank" rel="noopener">TVBS 2026 花季管制</a>、<a href="https://www.nownews.com/news/2689251" target="_blank" rel="noopener">NOWnews</a></p>
-</div>
-
-<div class="card">
-<h3>奮起湖停車</h3>
-<ul class="tight">
-<li>2025/1/1 起奮起湖第一、二、三停車場收費：<b>第一、第二每半小時 20 元</b>（當日無上限）；第三每半小時 15 元、當日上限 150 元；進場 5 分鐘緩衝。</li>
-<li>有車牌辨識與自動繳費機，可付現、電子票證、電子支付。</li>
-<li>網友：老街上方的收費停車場最近，走約 5 分鐘到老街。停 2.5 小時約 100 元。</li>
-</ul>
-<p class="src">來源：<a href="https://media.taiwan.net.tw/od/21_ALI/%E5%A5%AE%E8%B5%B7%E6%B9%96%E3%80%81%E9%9A%99%E9%A0%82%E5%8F%8A%E9%9E%8D%E9%A0%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%94%B6%E8%B2%BB%E4%BD%9C%E6%A5%AD.pdf" target="_blank" rel="noopener">阿里山管理處新聞稿 2024/12/27</a>、<a href="https://bunnyann.tw/bunnyann508/" target="_blank" rel="noopener">小兔小安 奮起湖 2026/8/26</a></p>
-</div>
-
-<!-- ============ 給哥哥 ============ -->
-<h2 id="driver">給開車的哥哥</h2>
-<div class="card">
-<ul class="tight">
-<li><b>路線</b>：國道 1 號嘉義交流道或國道 3 號中埔交流道 → 台18線（阿里山公路）→ 88.2K 遊樂區。第三天往奮起湖：台18線 → 縣道169線。</li>
-<li><b>霧</b>：山區午後多濃霧（官方提醒）。開霧燈、降速、保持車距，不要跟前車尾燈跟太近。</li>
-<li><b>結冰</b>：寒流時 85K–95K 可能結冰、限掛雪鏈。出發前一天看氣象署低溫特報與公路局路況；清晨與夜間最容易結冰。</li>
-<li><b>彎道與暈車</b>：網友形容台18線有上百個彎。容易暈車的人坐前座、看遠方、出發前 30 分鐘吃暈車藥、不要空腹也不要吃太飽，車窗開一點縫。中途可在休息區停一下。</li>
-<li><b>下坡</b>：長下坡用低檔、不要一直踩煞車。</li>
-<li><b>來回兩趟</b>：第一天送完人、第三天再上來接，等於兩天各跑一趟來回山路。要不要在山上休息一下再下山、油錢與過路費怎麼分，大家先講好。</li>
-<li><b>獼猴</b>：祝山、小笠原、沼平、香林一帶有獼猴，車窗關好、不要餵食（官方「防猴三不」）。</li>
-<li><b>加油</b>：山上加油站位置 <span class="tbd">待確認</span>，建議在嘉義平地加滿再上山。</li>
-</ul>
-<p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網</a>、<a href="https://cars.tvbs.com.tw/life/168897" target="_blank" rel="noopener">TVBS 公路局結冰提醒</a>、<a href="https://www.tripool.app/articles/chiayi-alishan-weather" target="_blank" rel="noopener">tripool</a></p>
-</div>
-
-<!-- ============ 預算／打包：移到右欄分頁 ============ -->
-<h2 id="budget">預算與打包清單</h2>
-<div class="card"><p>要買的票（含金額、開賣時間、總計）和要帶的東西，已經移到右欄分頁：</p>
-<p><button type="button" class="btn" data-goto="tickets">🎫 看要買的票</button> <button type="button" class="btn ghost" data-goto="pack">🎒 看要帶的東西</button></p></div>
-
-<!-- ============ 官方連結 ============ -->
-<h2 id="links">官方連結</h2>
-<div class="card"><ul class="tight">
-<li><a href="https://afrts.forest.gov.tw/" target="_blank" rel="noopener">阿里山林業鐵路 網路訂票系統</a>（祝山、沼平、神木線）</li>
-<li><a href="https://afrch.forest.gov.tw/0000270" target="_blank" rel="noopener">林鐵處 售票說明</a></li>
-<li><a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">阿里山國家森林遊樂區（台灣山林悠遊網）</a>：門票、停車、公告。服務中心 05-2679917（日）、05-2679715（夜）</li>
-<li><a href="https://hike.taiwan.gov.tw/" target="_blank" rel="noopener">台灣山林悠遊網 步道公告</a>（塔山步道開放狀態）</li>
-<li><a href="https://www.ali-nsa.net/" target="_blank" rel="noopener">阿里山國家風景區管理處</a>（奮起湖）</li>
-<li><a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a>（低溫特報、日出日落）</li>
-<li><a href="https://www.thb.gov.tw/" target="_blank" rel="noopener">交通部公路局</a>（台18線路況，或打 1968）</li>
-</ul></div>
-
+  <!-- ============ 官方連結 ============ -->
+  <h2 id="links">官方連結</h2>
+  <div class="card"><ul class="tight">
+  <li><a href="https://afrts.forest.gov.tw/" target="_blank" rel="noopener">阿里山林業鐵路 網路訂票系統</a>（祝山、沼平、神木線）</li>
+  <li><a href="https://afrch.forest.gov.tw/" target="_blank" rel="noopener">林鐵處 首頁</a>（每天 16:30 公告隔天祝山線發車時間）、<a href="https://afrch.forest.gov.tw/0000300" target="_blank" rel="noopener">支線時刻表</a>、<a href="https://afrch.forest.gov.tw/AllNews" target="_blank" rel="noopener">最新消息</a></li>
+  <li><a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">阿里山國家森林遊樂區（台灣山林悠遊網）</a>：門票、遊園車。服務中心 05-2679917（日）、05-2679715（夜）</li>
+  <li>阿里山遊園車：0800-263-520、<a href="https://www.facebook.com/alishanebus/" target="_blank" rel="noopener">Facebook「阿里山遊園車」</a></li>
+  <li><a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0008" target="_blank" rel="noopener">台灣好行 阿里山線時刻表</a></li>
+  <li><a href="https://chiayi.forest.gov.tw/news" target="_blank" rel="noopener">林業保育署嘉義分署 新聞</a>、<a href="https://chiayi.forest.gov.tw/ForestRoad/10003327" target="_blank" rel="noopener">祝山林道路況</a></li>
+  <li><a href="https://www.ali-nsa.net/zh-tw/event/news/2584" target="_blank" rel="noopener">阿里山國家風景區管理處 台18線管制彙整</a></li>
+  <li><a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署</a>（低溫特報）、<a href="https://www.thb.gov.tw/" target="_blank" rel="noopener">交通部公路局</a>（台18線路況，或打 1968）</li>
+  </ul></div>
 
 </aside>
 
@@ -383,356 +331,452 @@ function sdel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
 function $(id){ return document.getElementById(id); }
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 
+/* ---------- 來源：n 名稱、d 日期（文章／公告日期；沒有就寫查詢日期） ---------- */
 var S = {
-  park:  {n:"台灣山林悠遊網 遊樂區", u:"https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001"},
-  rail:  {n:"林鐵處售票說明", u:"https://afrch.forest.gov.tw/0000270"},
-  bunny: {n:"小兔小安 2026/11", u:"https://bunnyann.tw/alishango/"},
-  fqh:   {n:"小兔小安 奮起湖 2026/8", u:"https://bunnyann.tw/bunnyann508/"},
-  fqhPark:{n:"阿里山管理處新聞稿 2024/12", u:"https://media.taiwan.net.tw/od/21_ALI/%E5%A5%AE%E8%B5%B7%E6%B9%96%E3%80%81%E9%9A%99%E9%A0%82%E5%8F%8A%E9%9E%8D%E9%A0%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E6%94%B6%E8%B2%BB%E4%BD%9C%E6%A5%AD.pdf"},
-  fqhFood:{n:"食尚玩家 奮起湖美食", u:"https://supertaste.tvbs.com.tw/pack/354014"},
-  hike:  {n:"山林悠遊網公告 2026/6/25", u:"https://hike.taiwan.gov.tw/news_0_1.aspx?id=4832"},
-  mianyue:{n:"蕃新聞 眠月線 2026/10", u:"https://travel.yam.com/article/141437"},
-  tvbsNY:{n:"TVBS 2026/12/6", u:"https://news.tvbs.com.tw/life/4061343"},
-  smileSun:{n:"微笑台灣 祝山觀日列車", u:"https://smiletaiwan.cw.com.tw/article/8872"},
-  yamSun:{n:"蕃新聞 阿里山日出景點 2024/12", u:"https://travel.yam.com/article/136420"},
-  guanri:{n:"林業保育署 觀日步道封閉公告", u:"https://www.forest.gov.tw/news/0079379"},
-  guanriUdn:{n:"聯合報 2026/10", u:"https://udn.com/news/story/7266/9797696"},
-  giantClose:{n:"山林悠遊網 巨木群棧道(1)封閉公告", u:"https://recreation.forest.gov.tw/News/News?id=20260112001"},
-  danny: {n:"Danny 阿里山行程 2026/11 更新", u:"https://dannypingu.com/2026/07/30/alishan-forest-recreation-area-itinerary-guide-2026/"},
-  shuishan:{n:"微笑台灣 水山療癒步道", u:"https://smiletaiwan.cw.com.tw/article/8471"},
-  shuishanOff:{n:"山林悠遊網 水山療癒步道", u:"https://recreation.forest.gov.tw/Trail/RT?tr_id=200"},
-  biji:  {n:"健行筆記 水山巨木步道", u:"https://hiking.biji.co/index.php?q=trail&act=detail&id=447"},
-  udnBlog:{n:"Kevin218 遊記（姊妹潭、神木）", u:"https://blog.udn.com/Kevin218/177244570"},
-  udnBlog2:{n:"Kevin218 遊記（慈雲寺、樹靈塔）", u:"https://blog.udn.com/Kevin218/177268243"},
-  ltnSister:{n:"自由時報 2026/7/24", u:"https://news.ltn.com.tw/news/ChiayiCounty/breakingnews/5515876"},
-  dm:    {n:"遊樂區摺頁", u:"https://recreation.forest.gov.tw/Files/Forest/RA/DM/0500001/%E9%98%BF%E9%87%8C%E5%B1%B1%E5%9C%8B%E5%AE%B6%E6%A3%AE%E6%9E%97%E9%81%8A%E6%A8%82%E5%8D%80%E5%96%AE%E5%BC%B5%E6%91%BA%E9%A0%81.pdf"},
-  yamHotel:{n:"蕃新聞 住宿13選", u:"https://travel.yam.com/article/127928"},
-  uptogo:{n:"uptogo 萬國別館", u:"https://uptogo.com.tw/%E6%97%85%E9%81%8A/%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8/"},
-  tingkao:{n:"Ting & Kao 萬國別館 2026/3", u:"https://tingandkao.com/alishan-wankou-hotel/"},
-  lamb:  {n:"跳舞羊 萬國別館＋餐廳 2026/4", u:"https://dancinglamb777.blogspot.com/2026/04/alishan-hotel.html"},
-  tripadv:{n:"Tripadvisor 萬國別館", u:"https://www.tripadvisor.com.tw/Hotel_Review-g13792389-d4500620-Reviews-Wankou_Hotel-Alishan_Chiayi_County.html"},
-  star:  {n:"蕃新聞 2026/12/4", u:"https://n.yam.com/Article/20261204301625"},
-  ltnStar:{n:"自由時報 觀星營", u:"https://news.ltn.com.tw/news/life/breakingnews/5662551"},
-  storm: {n:"風傳媒 阿里山賓館觀星", u:"https://www.storm.mg/article/11143068"},
-  yamTop:{n:"蕃新聞 阿里山13景點", u:"https://travel.yam.com/article/123003"},
-  crgis: {n:"中研院寺廟資料", u:"https://crgis.rchss.sinica.edu.tw/resources/data_download/temple_list/ChiayiCounty/56097fa97e23963f91cc5c719109"},
-  ctripCiyun:{n:"攜程 慈雲寺", u:"https://gs.ctrip.com/html5/you/sight/3182/1956721.html"},
-  cnaShuling:{n:"中央社 樹靈塔 2026/8", u:"https://cna.com.tw/news/ahel/202608160080.aspx"},
-  zhaoping:{n:"蕃新聞 林鐵沼平線", u:"https://n.yam.com/Article/20220210574552"},
-  smileZp:{n:"微笑台灣 沼平賞櫻", u:"https://smiletaiwan.cw.com.tw/article/9018"},
-  smileShenmu:{n:"微笑台灣 神木車站", u:"https://smiletaiwan.cw.com.tw/article/9089"},
-  bw:    {n:"商業周刊 小火車攻略", u:"https://www.businessweekly.com.tw/style/blog/3016050"},
-  supertaste:{n:"食尚玩家 神木區", u:"https://supertaste.tvbs.com.tw/travel/312082"},
-  dcard: {n:"Dcard 兩天一夜遊記", u:"https://www.dcard.tw/f/travel/p/256809955"},
-  wikiPost:{n:"Alishan Post Office（wiki）", u:"https://mdwiki.org/wiki/Alishan_Post_Office"},
-  tvbsPost:{n:"TVBS 阿里山 i 郵箱", u:"https://news.tvbs.com.tw/life/992620"},
-  tripoolFood:{n:"tripool 阿里山美食 2026", u:"https://www.tripool.app/articles/chiayi-alishan-food"},
-  tvbsIce:{n:"TVBS 公路局結冰提醒", u:"https://cars.tvbs.com.tw/life/168897"},
-  tvbsFlower:{n:"TVBS 2026 花季管制", u:"https://health.tvbs.com.tw/life/361507"},
-  nown:  {n:"NOWnews 停車位", u:"https://www.nownews.com/news/2689251"},
-  tripoolW:{n:"tripool 阿里山天氣", u:"https://www.tripool.app/articles/chiayi-alishan-weather"},
-  twnet: {n:"台灣觀光署 奮起湖交通", u:"https://www.taiwan.net.tw/m1.aspx?jid=977&sNo=0042273"}
+  park:  {n:"台灣山林悠遊網 遊樂區", d:"頁面未標日期，查詢 2026/12/12", u:"https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001"},
+  ebus:  {n:"台灣山林悠遊網 電動遊園車", d:"頁面未標日期，查詢 2026/12/12", u:"https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001"},
+  ebusBlog:{n:"Tony 遊園車攻略", d:"2021/3/13，較舊", u:"https://www.tony60533.com/alishanebus/"},
+  rail:  {n:"林鐵處 售票說明", d:"頁面未標日期，查詢 2026/12/11", u:"https://afrch.forest.gov.tw/0000270"},
+  railTT:{n:"林鐵處 支線時刻表", d:"2024/7/6 起適用", u:"https://afrch.forest.gov.tw/0000300"},
+  railHome:{n:"林鐵處 首頁公告", d:"2026/12/12", u:"https://afrch.forest.gov.tw/"},
+  railNY:{n:"林鐵處 元旦觀日列車預售", d:"2026/12/3", u:"https://afrch.forest.gov.tw/AllNews/0079748"},
+  railTyphoon:{n:"林鐵處 颱風停駛公告", d:"2026/10/22", u:"https://afrch.forest.gov.tw/AllNews/0079483"},
+  railResume:{n:"林鐵處 恢復營運公告", d:"2026/10/24", u:"https://afrch.forest.gov.tw/AllNews/0079498"},
+  railZp:{n:"林鐵處 沼平線車廂調整", d:"2026/10/30", u:"https://afrch.forest.gov.tw/AllNews/0079537"},
+  railNews:{n:"林鐵處 最新消息", d:"查詢 2026/12/12", u:"https://afrch.forest.gov.tw/AllNews"},
+  tw7322:{n:"台灣好行 阿里山線時刻表", d:"頁面未標起適用日，查詢 2026/12/12", u:"https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0008"},
+  picnic:{n:"野餐故事 阿里山交通", d:"文章未標日期，查詢 2026/12/12", u:"https://picnicstory.tw/alishan-travel-guide/"},
+  bunny: {n:"小兔小安 阿里山", d:"2026/11/1", u:"https://bunnyann.tw/alishango/"},
+  hike:  {n:"山林悠遊網 塔山步道公告", d:"2026/6/25", u:"https://hike.taiwan.gov.tw/news_0_1.aspx?id=4832"},
+  mianyue:{n:"蕃新聞 眠月線", d:"2026/10/30", u:"https://travel.yam.com/article/141437"},
+  tvbsNY:{n:"TVBS 元旦觀日", d:"2026/12/6", u:"https://news.tvbs.com.tw/life/4061343"},
+  smileSun:{n:"微笑台灣 祝山觀日列車", d:"未標日期", u:"https://smiletaiwan.cw.com.tw/article/8872"},
+  yamSun:{n:"蕃新聞 阿里山日出景點", d:"2024/12", u:"https://travel.yam.com/article/136420"},
+  guanri:{n:"林業保育署 觀日步道封閉", d:"2026/10/6", u:"https://www.forest.gov.tw/news/0079379"},
+  guanriUdn:{n:"聯合報 觀日步道封閉", d:"2026/10", u:"https://udn.com/news/story/7266/9797696"},
+  giantClose:{n:"山林悠遊網 巨木群棧道(1)封閉", d:"2026/1/12", u:"https://recreation.forest.gov.tw/News/News?id=20260112001"},
+  danny: {n:"Danny 阿里山行程", d:"2026/11 更新", u:"https://dannypingu.com/2026/07/30/alishan-forest-recreation-area-itinerary-guide-2026/"},
+  shuishan:{n:"微笑台灣 水山療癒步道", d:"未標日期", u:"https://smiletaiwan.cw.com.tw/article/8471"},
+  shuishanOff:{n:"山林悠遊網 水山療癒步道", d:"查詢 2026/12/11", u:"https://recreation.forest.gov.tw/Trail/RT?tr_id=200"},
+  biji:  {n:"健行筆記 水山巨木步道", d:"2026/8 留言", u:"https://hiking.biji.co/index.php?q=trail&act=detail&id=447"},
+  lindao:{n:"嘉義分署 祝山林道路況", d:"巡查 2026/11/24", u:"https://chiayi.forest.gov.tw/ForestRoad/10003327"},
+  udnBlog:{n:"Kevin218 遊記（姊妹潭、神木）", d:"未標日期", u:"https://blog.udn.com/Kevin218/177244570"},
+  udnBlog2:{n:"Kevin218 遊記（慈雲寺）", d:"未標日期", u:"https://blog.udn.com/Kevin218/177268243"},
+  ltnSister:{n:"自由時報 姊妹潭", d:"2026/7/24", u:"https://news.ltn.com.tw/news/ChiayiCounty/breakingnews/5515876"},
+  dm:    {n:"遊樂區摺頁", d:"未標日期", u:"https://recreation.forest.gov.tw/Files/Forest/RA/DM/0500001/%E9%98%BF%E9%87%8C%E5%B1%B1%E5%9C%8B%E5%AE%B6%E6%A3%AE%E6%9E%97%E9%81%8A%E6%A8%82%E5%8D%80%E5%96%AE%E5%BC%B5%E6%91%BA%E9%A0%81.pdf"},
+  uptogo:{n:"uptogo 萬國別館", d:"未標日期", u:"https://uptogo.com.tw/%E6%97%85%E9%81%8A/%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8/"},
+  tingkao:{n:"Ting & Kao 萬國別館", d:"2026/3", u:"https://tingandkao.com/alishan-wankou-hotel/"},
+  lamb:  {n:"跳舞羊 萬國別館＋餐廳", d:"2026/4（2025/11 入住）", u:"https://dancinglamb777.blogspot.com/2026/04/alishan-hotel.html"},
+  tripadv:{n:"Tripadvisor 萬國別館", d:"查詢 2026/12", u:"https://www.tripadvisor.com.tw/Hotel_Review-g13792389-d4500620-Reviews-Wankou_Hotel-Alishan_Chiayi_County.html"},
+  star:  {n:"蕃新聞 星遊阿里山", d:"2026/12/4", u:"https://n.yam.com/Article/20261204301625"},
+  chiayiStar:{n:"嘉義分署 星遊阿里山", d:"2026/12/3", u:"https://chiayi.forest.gov.tw/news/0079749"},
+  ctripCiyun:{n:"攜程 慈雲寺", d:"未標日期", u:"https://gs.ctrip.com/html5/you/sight/3182/1956721.html"},
+  cnaShuling:{n:"中央社 樹靈塔", d:"2026/8/16", u:"https://cna.com.tw/news/ahel/202608160080.aspx"},
+  zhaoping:{n:"蕃新聞 林鐵沼平線", d:"2022/2/10", u:"https://n.yam.com/Article/20220210574552"},
+  smileZp:{n:"微笑台灣 沼平賞櫻", d:"未標日期", u:"https://smiletaiwan.cw.com.tw/article/9018"},
+  smileShenmu:{n:"微笑台灣 神木車站", d:"未標日期", u:"https://smiletaiwan.cw.com.tw/article/9089"},
+  supertaste:{n:"食尚玩家 神木區", d:"未標日期", u:"https://supertaste.tvbs.com.tw/travel/312082"},
+  dcard: {n:"Dcard 兩天一夜遊記", d:"未標日期", u:"https://www.dcard.tw/f/travel/p/256809955"},
+  wikiPost:{n:"Alishan Post Office（wiki）", d:"查詢 2026/12/11", u:"https://mdwiki.org/wiki/Alishan_Post_Office"},
+  tvbsPost:{n:"TVBS 阿里山 i 郵箱", d:"舊新聞，年份不明", u:"https://news.tvbs.com.tw/life/992620"},
+  tripoolFood:{n:"tripool 阿里山美食", d:"2026", u:"https://www.tripool.app/articles/chiayi-alishan-food"},
+  tvbsIce:{n:"TVBS 公路局結冰提醒", d:"未標日期", u:"https://cars.tvbs.com.tw/life/168897"},
+  tvbsFlower:{n:"TVBS 花季管制", d:"2026", u:"https://health.tvbs.com.tw/life/361507"},
+  tripoolW:{n:"tripool 阿里山天氣", d:"未標日期", u:"https://www.tripool.app/articles/chiayi-alishan-weather"},
+  stTaste:{n:"食尚玩家 嘉義雞肉飯10家", d:"未標日期", u:"https://supertaste.tvbs.com.tw/pack/341122"},
+  journey:{n:"漫途旅遊誌 嘉義火雞肉飯", d:"2026/6", u:"https://journeylift.com.tw/articles/chiayi-turkey-rice"},
+  linCong:{n:"小兔小安 林聰明", d:"2026/4", u:"https://bunnyann.tw/casserole-0428/"},
+  yamLin:{n:"蕃新聞 林聰明景點頁", d:"未標日期", u:"https://travel.yam.com/place/1211"},
+  aliRoad:{n:"阿里山管理處 台18線管制彙整", d:"2026/12/8 更新", u:"https://www.ali-nsa.net/zh-tw/event/news/2584"},
+  ltnRoad:{n:"自由時報 台18線4處管制", d:"2026/11/14", u:"https://news.ltn.com.tw/news/life/breakingnews/5640284"},
+  transit:{n:"嘉義分署 入口轉運站標租公告", d:"2026/10/13", u:"https://chiayi.forest.gov.tw/0000825/0079412"},
+  gmapWalk:{n:"Google 地圖步行路線", d:"查詢 2026/12/12", u:"https://www.google.com/maps/dir/?api=1&origin=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&destination=%E7%A5%9D%E5%B1%B1%E8%BB%8A%E7%AB%99&travelmode=walking"},
+  moon:  {n:"自行計算（月亮）", d:"2026/12/12，誤差約 ±10 分", u:"https://www.cwa.gov.tw/"},
+  plan:  {n:"行程安排", d:"本頁", u:null}
 };
-var TBD = {t:"待確認", s:null};
 
-/* ---------- spots ----------
-   coords: OpenStreetMap Nominatim lookup 2026/12/12; approx:true = estimated from nearby feature
-   沒有 lat 的是「卡片」（觀星、開車路線），不畫標記 */
+/* ---------- 提醒分類（顯示順序） ---------- */
+var CATS = ["交通／抵達","入住","房間設施","餐食","天氣保暖","步道安全","拍照時段","景點看點","訂票／營業"];
+
+/* ---------- 地點 ----------
+   coords: OpenStreetMap Nominatim 2026/12/12；card:true = 沒有地圖點的說明卡
+   每條提醒：c 分類、at 放在哪一段行程（leg id），t 內容，s 來源 key；tbd:true = 待確認 */
 var SPOTS = [
- {id:"start", name:"台中清水（出發／回程）", days:[1,3], lat:24.2650, lng:120.5680, q:"清水火車站 台中", approx:true,
-  tips:[{t:"出發、回程時間都待和哥哥確認。地圖上的起點用清水車站代表；住沙鹿的話換成沙鹿即可。", s:null}], book:[]},
+ {id:"start", name:"台中清水（出發／回程）", lat:24.2650, lng:120.5680, approx:true, tips:[
+   {c:"交通／抵達", at:"d1a", t:"出發時間待和哥哥確認。地圖起點用清水車站代表；住沙鹿的話換成沙鹿即可。", s:"plan"}]},
 
- {id:"drive1", card:true, name:"Day 1 開車路線：台中 → 阿里山", days:[1], link:"https://www.google.com/maps/dir/?api=1&origin=%E6%B8%85%E6%B0%B4%E7%81%AB%E8%BB%8A%E7%AB%99&destination=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&travelmode=driving",
-  tips:[
-   {t:"官方路線：國道 3 號中埔交流道或國道 1 號嘉義交流道 → 台18線（阿里山公路）到 88.2K，從交流道不到兩小時。", s:"park"},
-   {t:"官方提醒：山區早晚溫差大、<b>午後多濃霧</b>，上山盡量在中午前開完。", s:"park"},
-   {t:"寒流時公路局曾預警台18線 85K–95K 可能結冰、限掛雪鏈或預警性封閉。", s:"tvbsIce"},
-   {t:"易塞車：花季（3–4 月）例假日 06:00–11:00 有小型車管制；1/18 是週一、不在花季，塞車機率低。", s:"tvbsFlower"},
-   {t:"網友：台18線有上百個彎，容易暈車的人要先吃藥、坐前座。", s:"tripoolW"}],
-  book:[{t:"不用預約。出發前看公路局即時路況（或打 1968）、氣象署低溫特報。", s:null}]},
+ {id:"drive1", card:true, name:"Day 1 哥哥開車送上山（給哥哥看）", link:"https://www.google.com/maps/dir/?api=1&origin=%E6%B8%85%E6%B0%B4%E7%81%AB%E8%BB%8A%E7%AB%99&destination=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&travelmode=driving", tips:[
+   {c:"交通／抵達", at:"d1a", t:"官方路線：國道 3 號中埔交流道或國道 1 號嘉義交流道 → 台18線到 88.2K，從交流道不到兩小時。", s:"park"},
+   {c:"交通／抵達", at:"d1a", t:"<b>給哥哥</b>：台18線 70.1K 平日 07:00–17:00 管制、每 20 分鐘放行一次，上山約 09:30、自己下山約 11:00 都會遇到，各多留 30 分鐘。", s:"aliRoad"},
+   {c:"交通／抵達", at:"d1a", t:"花季（3–4 月）例假日才有小型車管制；1/18 週一、不在花季，塞車機率低。", s:"tvbsFlower"},
+   {c:"交通／抵達", at:"d1a", t:"網友：台18線有上百個彎，容易暈車的人先吃藥、坐前座。", s:"tripoolW"},
+   {c:"天氣保暖", at:"d1a", t:"寒流時公路局曾預警 85K–95K 可能結冰、限掛雪鏈或預警性封閉。官方提醒午後多濃霧，哥哥下山盡量中午前後開完。", s:"tvbsIce"}]},
 
- {id:"hotel", name:"萬國別館（住兩晚）", days:[1,2,3], lat:23.5118095, lng:120.8035223, q:"阿里山萬國別館",
-  tips:[
-   {t:"在遊樂區內旅館街（中正村45號），走到阿里山車站約 5–10 分鐘，清晨搭祝山線很方便。", s:"uptogo"},
-   {t:"停車：門前有少量車位，滿了可停坡道下方路邊車格，網友說住宿旅客免費（2026/3）。實際規定仍要問旅館。", s:"tingkao"},
-   {t:"<b>沒有電梯</b>、設施較舊；房間沒有暖氣，床上有電熱毯（網友說很暖）；熱水供應 16:00–隔天 09:00。", s:"tingkao"},
-   {t:"早餐在合作餐廳（步行約 3 分鐘），中式、憑餐券；有時段限制，清晨看日出要確認回來還吃得到。", s:"lamb"},
-   {t:"評價偏中等（Tripadvisor 約 3.3 分），地點分數最高；有住客反映走廊隔音普通。", s:"tripadv"}],
-  book:[{t:"現在就訂：1/18、1/19 兩晚。有「景觀四人房」（兩張雙人床，2026/3 網友入住）；雙人房網友 2025/11 住過每晚 2,400 元含早。實際房價與訂房管道待確認。", s:"lamb"},
-        {t:"訂房時一併問：車停哪裡、住宿車輛進出遊樂區是否收費、能否提早寄放行李、退房時間、有沒有代訂觀星。", s:null},
-        {t:"旅館有轉運站接送（要預約），你們自己開車用不到。", s:"uptogo"}]},
+ {id:"hotel", name:"萬國別館（住兩晚）", lat:23.5118095, lng:120.8035223, tips:[
+   {c:"交通／抵達", at:"d1a", t:"<b>哥哥只送人</b>：在旅館門前臨停，讓大家下車卸行李就好，不用找住客停車位；門前能不能臨停，訂房時順便問。", s:"plan"},
+   {c:"入住", at:"d1a", t:"<b>沒有電梯</b>，行李要自己提上樓；先寄放行李，下午再入住。能不能提早寄放 <span class=\"tbd\">待訂房時問</span>。", s:"tingkao"},
+   {c:"入住", at:"d1a", t:"評價偏中等（Tripadvisor 約 3.3 分），地點分數最高；設施較舊。", s:"tripadv"},
+   {c:"房間設施", at:"d1k", t:"房間<b>沒有暖氣</b>，床上有電熱毯（網友說很暖）。", s:"tingkao"},
+   {c:"房間設施", at:"d1k", t:"<b>熱水 16:00–隔天 09:00</b>：觀星回來先洗澡；隔天清晨看日出前也還有熱水。", s:"tingkao"},
+   {c:"房間設施", at:"d1k", t:"有住客反映走廊隔音普通，淺眠的人帶耳塞。", s:"tripadv"},
+   {c:"交通／抵達", at:"d2a", t:"旅館在遊樂區旅館街（中正村 45 號），走到阿里山車站約 5–10 分鐘，清晨搭祝山線很方便。", s:"uptogo"},
+   {c:"餐食", at:"d2f", t:"早餐在合作餐廳（步行約 3 分鐘），中式、<b>憑餐券</b>；有供餐時段，看完日出約 07:58 回到旅館，記得確認還吃得到。", s:"lamb"},
+   {c:"交通／抵達", at:"d3a", t:"旅館有「轉運站 ↔ 旅館」接送（要預約），Day 3 帶行李去轉運站可以問問看能不能送。", s:"uptogo"}],
+  book:[{t:"現在就訂：1/18、1/19 兩晚。有「景觀四人房」（兩張雙人床，網友 2026/3 入住）；雙人房網友 2025/11 每晚 2,400 元含早。實際房價與訂房管道待確認。", s:"lamb"},
+        {t:"訂房時一併問：門前能否臨停下車、提早寄放行李、退房時間、Day 3 能否送行李到轉運站。", s:"plan"}]},
 
- {id:"station", name:"阿里山車站", days:[1,2], lat:23.5100028, lng:120.8043442, q:"阿里山車站",
-  tips:[
-   {t:"祝山線發車時間前一天 16:30 公告在車站、網訂系統、大門口和旅客中心。", s:"rail"},
-   {t:"網路訂的支線車票要在車站（帶證件正本＋預約號）或 7-11 ibon 領紙本，沒有電子票。", s:"rail"},
-   {t:"網友：觀日列車那天凌晨 4 點半車站外就排滿人，天氣很冷；該次 05:30 發車、車程約 25 分鐘。", s:"smileSun"},
-   {t:"車站周邊（森之駅等）可喝下午茶；網友說價位偏高、份量少但環境舒服。", s:"lamb"}],
+ {id:"vc", name:"遊園車 遊客中心站（旅館旁）", lat:23.5114529, lng:120.8037786, tips:[
+   {c:"訂票／營業", at:"d1h", t:"<b>祝山觀星專線</b>：每日 19:00 發車，<b>需預約、視天候調整</b>；當日 <b>17:30–18:50</b> 在遊客中心站購票，活動時段 19:00–21:00。", s:"ebus"},
+   {c:"訂票／營業", at:"d1h", t:"觀星專線 350 元，頁面寫「需持去回套票」，是不是另外要買祝山線去回票（300 元）<span class=\"tbd\">待電話確認</span> 0800-263-520。", s:"ebus"},
+   {c:"交通／抵達", at:"d1h", t:"遊客中心站就在萬國別館旁邊，走路 1–2 分鐘。", s:"plan"}]},
+
+ {id:"station", name:"阿里山車站", lat:23.5100028, lng:120.8043442, tips:[
+   {c:"訂票／營業", at:"d1b", t:"網訂的支線車票要在車站（證件正本＋預約號）或 7-11 ibon 領紙本，沒有電子票；趁午餐前把三天的票一次領完。", s:"rail"},
+   {c:"訂票／營業", at:"d1f", t:"<b>16:30 公告隔天祝山線發車時間</b>（車站、網站、大門口、旅客中心），看完設鬧鐘。", s:"railTT"},
+   {c:"交通／抵達", at:"d2a", t:"網友：觀日列車那天凌晨 4 點半車站外就排滿人；該次車程約 25 分鐘。", s:"smileSun"},
+   {c:"餐食", at:"d2n", t:"車站周邊（森之駅等）可喝下午茶；網友說價位偏高、份量少但環境舒服。", s:"lamb"}],
   book:[{t:"阿里山站 2F 售票 08:30–16:30；1F 在祝山線開車前 30 分鐘賣當日票（人多時可能限張數）。", s:"rail"}]},
 
- {id:"zhaoping", name:"沼平車站／沼平公園", days:[1,2], lat:23.5145072, lng:120.8138181, q:"沼平車站 阿里山",
-  tips:[
-   {t:"從阿里山車站走到沼平公園、沼平車站，步道平緩好走，偶有石階。", s:"mianyue"},
-   {t:"沼平車站有廁所，是出發走塔山步道前整裝的好地點。", s:"mianyue"},
-   {t:"沼平公園以 3–4 月櫻花最有名，1 月沒有花季，人比較少、適合散步拍老車站。", s:"smileZp"},
-   {t:"沼平線約 6 分鐘、單程全票 100 元；網友整理首班 09:00（2027 時刻待確認）。", s:"bunny"},
-   {t:"沼平是獼猴熱點之一，食物收好、不餵食。", s:"park"}],
-  book:[{t:"沼平線：林鐵網訂，乘車前 14 日 06:00 起；1/18 的票 1/4（一）06:00 開賣。支線要領紙本票。也可以走路不訂。", s:"rail"}]},
+ {id:"zhaoping", name:"沼平車站／沼平公園", lat:23.5145072, lng:120.8138181, tips:[
+   {c:"交通／抵達", at:"d1c", t:"沼平車站有廁所，出發走塔山步道前在這裡整裝。", s:"mianyue"},
+   {c:"拍照時段", at:"d1c", t:"沼平公園以 3–4 月櫻花最有名，1 月沒有花季，人少、適合拍老車站。", s:"smileZp"},
+   {c:"步道安全", at:"d2g", t:"從旅館走到沼平：步道平緩好走，偶有石階（Google 步行約 27 分、1.6 公里）。", s:"mianyue"}],
+  book:[{t:"1/18 沼平線：2027/1/4（一）06:00 林鐵網訂開賣；要領紙本票。沒訂到也可以走路。", s:"rail"}]},
 
- {id:"tashan", name:"塔山步道（0K–2K 木平台）", days:[1], lat:23.5215487, lng:120.8176337, q:"塔山步道 阿里山", approx:true,
-  tips:[
-   {t:"官方：0K–2K 於 2026/9/1 開放；2K–3.5K 封閉到 2027 年 6 月底。", s:"hike"},
-   {t:"網友 2026/10：只開放到 2K 處，走到木平台就折返。", s:"mianyue"},
-   {t:"步道沿鐵道旁山壁上上下下，比走平地累一點；十字分道附近容易誤下鐵軌，要走上方步道。", s:"mianyue"},
-   {t:"祝山線仍在營運，走鐵軌可能被罰（鐵路法 1–5 萬元）。", s:"mianyue"},
-   {t:"入口在妹潭附近，可以和姊妹潭排在一起。", s:"mianyue"}],
-  book:[{t:"0K–2K 不用申請。再往前進入一葉蘭自然保留區要提前 5–60 天申請，這次不去。", s:"mianyue"}]},
+ {id:"tashan", name:"塔山步道（0K–2K 木平台）", lat:23.5215487, lng:120.8176337, approx:true, tips:[
+   {c:"步道安全", at:"d1d", t:"官方：0K–2K 於 2026/9/1 開放；2K–3.5K 封閉到 2027 年 6 月底。網友 2026/10 實走也是到 2K 木平台折返。", s:"hike"},
+   {c:"步道安全", at:"d1d", t:"步道沿鐵道旁山壁上上下下，比平地累；十字分道附近容易誤下鐵軌，走上方步道。", s:"mianyue"},
+   {c:"步道安全", at:"d1d", t:"祝山線仍在營運，<b>走鐵軌可罰 1–5 萬元</b>（鐵路法）；林鐵處 2026/10/30 才和警方取締過 9 名遊客。", s:"mianyue"},
+   {c:"景點看點", at:"d1d", t:"從 2K 再往眠月線方向是一葉蘭自然保留區，要提前 5–60 天申請，這次不去。", s:"mianyue"}]},
 
- {id:"sister", name:"姊妹潭", days:[1], lat:23.5184155, lng:120.8146767, q:"姊妹潭 阿里山",
-  tips:[
-   {t:"妹潭很小，約 5 分鐘可繞一圈；姊潭有約 186 公尺環潭棧道。", s:"udnBlog"},
-   {t:"夏季是滿水期，<b>冬季是枯水期</b>，1 月水量可能較少，倒影不一定漂亮。", s:"ltnSister"},
-   {t:"日出後、陽光還沒直射潭面時水面最平靜；上午多晴朗、午後容易起霧。", s:"ltnSister"},
-   {t:"沿環潭棧道走可以避開人群、找倒影角度。", s:"ltnSister"},
-   {t:"木棧道潮濕時是否特別滑：沒查到具體心得，穿防滑鞋。", s:null, tbd:true}],
-  book:[{t:"不用預約（含在遊樂區門票內）。", s:"park"}]},
+ {id:"sister", name:"姊妹潭", lat:23.5184155, lng:120.8146767, tips:[
+   {c:"景點看點", at:"d1e", t:"妹潭很小，約 5 分鐘繞一圈；姊潭有約 186 公尺環潭棧道，沿著走可避開人群。", s:"udnBlog"},
+   {c:"拍照時段", at:"d1e", t:"冬季是枯水期，1 月水量可能少、倒影不一定漂亮；水面最平靜是日出後，<b>午後容易起霧</b>（你們 15:20 到）。", s:"ltnSister"},
+   {c:"交通／抵達", at:"d1e", t:"塔山步道入口在妹潭附近，所以排在塔山之後順路。", s:"mianyue"}]},
 
- {id:"zhushan", name:"祝山車站／祝山觀日平台", days:[2], lat:23.5101762, lng:120.8230003, q:"祝山車站 阿里山",
-  tips:[
-   {t:"發車時間每天依日出調整，前一天 16:30 公告。", s:"rail"},
-   {t:"<b>觀日步道 2026/11/1–2027/10/31 施工封閉</b>，看完日出不要沿觀日步道走回沼平，搭回程列車。", s:"guanri"},
-   {t:"步行前往祝山、小笠原要改由第二管制哨進入（你們搭火車不受影響）。", s:"guanriUdn"},
-   {t:"祝山觀日平台是最多人去的地方，人潮多。", s:"yamSun"},
-   {t:"網友建議洋蔥式穿搭、穿防滑鞋；清晨非常冷，天候不好可能看不到日出。", s:"danny"}],
-  book:[{t:"<b>1/19 的票：2027/1/5（二）06:00</b> 林鐵網訂開賣；每個身分證最多 6 張，去回程可一起訂。", s:"rail"},
-        {t:"付款期限內要付款；支線沒有電子票，要到車站或 ibon 領紙本（ibon 每張 10 元手續費）。", s:"tvbsNY"},
-        {t:"沒搶到：阿里山站 1F 在開車前 30 分鐘賣當日票。", s:"rail"}]},
+ {id:"zhushan", bookAt:"d2b", name:"祝山車站／祝山觀日平台", lat:23.5101762, lng:120.8230003, tips:[
+   {c:"步道安全", at:"d1i", t:"<b>觀日步道 2026/11/1–2027/10/31 施工封閉</b>，晚上不能走觀日步道上祝山；步行要改由祝山林道（第二管制哨）。", s:"guanri"},
+   {c:"交通／抵達", at:"d2b", t:"祝山線發車時間依日出調整；2026/12/12 公告為 05:40 開車、回程末班 07:30，1/19 以 1/18 16:30 公告為準。", s:"railHome"},
+   {c:"拍照時段", at:"d2b", t:"祝山觀日平台就在車站旁，是最多人的地方；想清幽一點就再走 10 分鐘到小笠原山。", s:"yamSun"},
+   {c:"步道安全", at:"d2e", t:"看完日出<b>不要沿觀日步道走回沼平</b>（封閉中），搭回程列車；趕不上就搭遊園車 09:30 或白天走祝山林道下山。", s:"guanri"}],
+  book:[{t:"<b>1/19 的票：2027/1/5（二）06:00</b> 林鐵網訂開賣；每個身分證最多 6 張，去回程一起訂。", s:"rail"},
+        {t:"付款期限內要付款；要到車站或 ibon 領紙本（ibon 每張 10 元）。沒搶到：阿里山站 1F 開車前 30 分鐘賣當日票。", s:"tvbsNY"}]},
 
- {id:"xiaoliyuan", name:"小笠原山觀景台", days:[2], lat:23.5067805, lng:120.8231922, q:"小笠原山觀景台",
-  tips:[
-   {t:"從祝山觀日平台再往上走約 10 分鐘，比較清幽、位置更高，有 360 度視野。", s:"yamSun"},
-   {t:"從祝山車站過去有一段下坡和上坡，摸黑走要帶頭燈。", s:"smileSun"},
-   {t:"日出約 07:00 前後（天文計算 06:41，要越過玉山山脈才看得到）；運氣好可同時看到雲海。", s:"tvbsNY"},
-   {t:"小笠原一帶是獼猴熱點。", s:"park"}],
-  book:[{t:"不用另外預約；搭祝山線上來。", s:"rail"}]},
+ {id:"xiaoliyuan", name:"小笠原山觀景台", lat:23.5067805, lng:120.8231922, tips:[
+   {c:"交通／抵達", at:"d2c", t:"從祝山觀日平台再往上走約 10 分鐘，位置更高、360 度視野。", s:"yamSun"},
+   {c:"步道安全", at:"d2c", t:"從祝山車站過去有一段下坡和上坡，天還沒亮要開頭燈。", s:"smileSun"},
+   {c:"拍照時段", at:"d2c", t:"日出約 07:00 前後（天文計算 06:41，要越過玉山山脈才看得到）；運氣好有雲海。", s:"tvbsNY"},
+   {c:"交通／抵達", at:"d2d", t:"日出後就往回走，<b>回程末班車可能 07:30 左右</b>（12/12 公告），不要拖。", s:"railHome"}]},
 
- {id:"shuishan", name:"水山巨木（水山療癒步道）", days:[2], lat:23.5050980, lng:120.8031513, q:"水山巨木 阿里山", approx:true,
-  tips:[
-   {t:"官方標示「全線開放」、難度 1 級、不用入山證；從沼平車站沿祝山林道往祝山方向到步道口。", s:"shuishanOff"},
-   {t:"步道口到水山巨木約 863 公尺，來回約 1 小時；進步道後手機可能收不到訊號。", s:"shuishan"},
-   {t:"水山巨木是十棵檜木合併成的巨木，超過千歲。", s:"shuishan"},
-   {t:"官方提醒：有落石崩塌區不要停留拍照；氣象署發布警特報時不要進入；山區天黑得早。", s:"shuishanOff"},
-   {t:"2026/8 曾因天候暫停開放，之後官方頁面標示全線開放；出發前一週再看一次。", s:"biji"}],
-  book:[{t:"不用預約、不用申請。", s:"shuishanOff"}]},
+ {id:"shuishan", name:"水山巨木（水山療癒步道）", lat:23.5050980, lng:120.8031513, approx:true, tips:[
+   {c:"交通／抵達", at:"d2h", t:"官方標示「全線開放」、難度 1 級、不用入山證；從沼平車站沿祝山林道往祝山方向約 15 分鐘到步道口。", s:"shuishanOff"},
+   {c:"步道安全", at:"d2h", t:"步道口到水山巨木約 863 公尺，來回約 1 小時；進步道後手機可能沒訊號。", s:"shuishan"},
+   {c:"步道安全", at:"d2h", t:"官方：落石崩塌區不要停留拍照；氣象署發布警特報時不要進入。2026/8 曾因天候暫停開放，之後恢復。", s:"shuishanOff"},
+   {c:"步道安全", at:"d2h", t:"祝山林道近期有刨鋪施工公告（08:00–17:00，部分路段封閉、機動放行），經過時依現場指揮。", s:"lindao"},
+   {c:"景點看點", at:"d2h", t:"水山巨木是十棵檜木合併成的巨木，超過千歲。", s:"shuishan"}]},
 
- {id:"shouzhen", name:"受鎮宮／香林服務區", days:[2], lat:23.5176391, lng:120.8106303, q:"受鎮宮 阿里山",
-  tips:[
-   {t:"主祀玄天上帝，香客多；附近有海拔很高的土地公廟。", s:"supertaste"},
-   {t:"網友：受鎮宮有幾個熟食小攤，可以在這裡吃東西休息。", s:"dcard"},
-   {t:"從沼平車站可步行經姊妹潭、木蘭園到受鎮宮。", s:"zhaoping"},
-   {t:"區內電動遊園車有香林服務區站，走累可以搭（客服 0800-263-520）；這一帶也是獼猴熱點。", s:"park"},
-   {t:"小攤 1 月平日是否營業：查不到。", s:null, tbd:true}],
-  book:[{t:"不用預約。", s:null}]},
+ {id:"shouzhen", name:"受鎮宮／香林服務區", lat:23.5176391, lng:120.8106303, tips:[
+   {c:"景點看點", at:"d2j", t:"主祀玄天上帝，香客多；附近有海拔很高的土地公廟。", s:"supertaste"},
+   {c:"餐食", at:"d2j", t:"網友：受鎮宮有幾個熟食小攤可以吃東西休息；<span class=\"tbd\">1 月平日有沒有開待確認</span>，沒開就回商店街吃。", s:"dcard"},
+   {c:"交通／抵達", at:"d2j", t:"走累可以搭遊園車香林線（香林服務區站，單程 70），沒有固定班次、機動發車。", s:"ebus"}]},
 
- {id:"giant", name:"香林神木／巨木群棧道", days:[2], lat:23.5173166, lng:120.8080461, q:"阿里山 巨木群棧道",
-  tips:[
-   {t:"<b>巨木群棧道(1)（香林神木－神木車站段）2026/1/19–2027/5/31 施工封閉</b>，你們去的時候還在封。", s:"giantClose"},
-   {t:"官方替代路線：要去神木車站、香林神木，改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>。", s:"giantClose"},
-   {t:"巨木群棧道(2) 約 450 公尺；部分路段有階梯或坡道。", s:"dm"},
-   {t:"網友：施工繞道可能要改走，到現場先看旅客中心或現場告示哪段可通行。", s:"danny"}],
-  book:[{t:"不用預約。", s:null}]},
+ {id:"giant", name:"香林神木／巨木群棧道", lat:23.5173166, lng:120.8080461, tips:[
+   {c:"步道安全", at:"d2l", t:"<b>巨木群棧道(1)（香林神木－神木車站段）2026/1/19–2027/5/31 封閉</b>；改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>。", s:"giantClose"},
+   {c:"步道安全", at:"d2l", t:"巨木群棧道(2) 約 450 公尺，部分有階梯或坡道。", s:"dm"},
+   {c:"步道安全", at:"d2l", t:"網友：到現場先看旅客中心或告示哪段可通行。", s:"danny"}]},
 
- {id:"shuling", name:"樹靈塔", days:[2], lat:23.5170207, lng:120.8083526, q:"阿里山 樹靈塔",
-  tips:[
-   {t:"1935 年建，用來撫慰被砍伐的大樹之靈；塔基一圈圈代表年輪。", s:"cnaShuling"},
-   {t:"在香林神木、慈雲寺附近；受巨木群棧道(1) 封閉影響，怎麼走過去以現場指標為準。", s:"giantClose"}],
-  book:[]},
+ {id:"shuling", name:"樹靈塔", lat:23.5170207, lng:120.8083526, tips:[
+   {c:"景點看點", at:"d2k", t:"樹靈塔 1935 年建，撫慰被砍伐的大樹之靈；塔基一圈圈代表年輪。", s:"cnaShuling"}]},
 
- {id:"ciyun", name:"慈雲寺", days:[2], lat:23.5172785, lng:120.8076132, q:"阿里山 慈雲寺",
-  tips:[
-   {t:"台灣海拔最高的佛寺之一，紅瓦屋簷、窗櫺很好拍；主奉釋迦牟尼佛、觀世音菩薩。", s:"udnBlog2"},
-   {t:"院子不大，約 20 分鐘可看完。", s:"ctripCiyun"},
-   {t:"寺下方的步道是目前往巨木群棧道(2)、神木車站的官方替代路線。", s:"giantClose"},
-   {t:"開放時間：查不到官方資料。", s:null, tbd:true}],
-  book:[{t:"不用預約。", s:null}]},
+ {id:"ciyun", name:"慈雲寺", lat:23.5172785, lng:120.8076132, tips:[
+   {c:"景點看點", at:"d2k", t:"慈雲寺是台灣海拔最高的佛寺之一，紅瓦屋簷、窗櫺很好拍；院子不大，約 20 分鐘看完。", s:"udnBlog2"},
+   {c:"訂票／營業", at:"d2k", t:"慈雲寺開放時間：查不到官方資料。", tbd:true}]},
 
- {id:"shenmu", name:"神木車站", days:[2], lat:23.5187625, lng:120.8078884, q:"神木車站 阿里山",
-  tips:[
-   {t:"可以看火車在這裡調度折返、遠眺塔山與眠月線方向。", s:"smileShenmu"},
-   {t:"神木線約 7 分鐘到阿里山車站，單程全票 100 元；網友整理首班 09:40（2027 時刻待確認）。", s:"bunny"},
-   {t:"從神木車站走到遊樂區入口約 1 小時，搭車比較省力。", s:"bunny"},
-   {t:"附近有阿里山神木遺跡。", s:"udnBlog"},
-   {t:"回程排隊情況：沒查到心得。", s:null, tbd:true}],
-  book:[{t:"神木線：林鐵網訂，1/19 的票 1/5（二）06:00 開賣，和祝山線同一天；車站現場售票 08:00–17:00（嘉義等站）、阿里山站 2F 08:30–16:30。", s:"rail"}]},
+ {id:"shenmu", name:"神木車站", lat:23.5187625, lng:120.8078884, tips:[
+   {c:"景點看點", at:"d2l", t:"可以看火車在這裡調度折返、遠眺塔山與眠月線方向；附近有阿里山神木遺跡。", s:"smileShenmu"},
+   {c:"交通／抵達", at:"d2m", t:"從神木車站走到遊樂區入口約 1 小時，搭神木線 7 分鐘省很多力。", s:"bunny"},
+   {c:"交通／抵達", at:"d2m", t:"回程排隊情況：沒查到心得。", tbd:true}],
+  book:[{t:"1/19 神木線：2027/1/5（二）06:00 林鐵網訂開賣（和祝山線同一天）；阿里山站 2F 08:30–16:30 也可現場買。", s:"rail"}]},
 
- {id:"post", name:"阿里山郵局／商店街", days:[2], lat:23.5114155, lng:120.8045786, q:"阿里山郵局",
-  tips:[
-   {t:"海拔約 2,274 公尺，是台灣海拔最高的郵局，建築很好拍。", s:"wikiPost"},
-   {t:"有「i 郵箱」可 24 小時寄貨，買茶葉可以直接寄回家。", s:"tvbsPost"},
-   {t:"郵局營業時間：舊新聞寫 08:00–12:00、13:00–16:30，年份不明，<span class=\"tbd\">待確認</span>，想寄明信片建議 16:00 前到。", s:"tvbsPost"},
-   {t:"商店街晚餐：網友 2025/11 吃過山芝鄉（17:30 前有每人 350 元套餐）、山賓餐廳（週一晚上也要候位，留電話排）。", s:"lamb"},
-   {t:"園區內用餐每人約 300–600 元；部分店家週二、三公休，要先確認。", s:"tripoolFood"}],
+ {id:"post", name:"阿里山郵局／商店街", lat:23.5114155, lng:120.8045786, tips:[
+   {c:"餐食", at:"d1g", t:"商店街晚餐：網友 2025/11 吃過山芝鄉（17:30 前有每人 350 元套餐）、山賓餐廳（週一晚上也要候位，留電話排）。", s:"lamb"},
+   {c:"餐食", at:"d1g", t:"園區內用餐每人約 300–600 元；部分店家週二、三公休。", s:"tripoolFood"},
+   {c:"景點看點", at:"d2n", t:"海拔約 2,274 公尺，台灣海拔最高的郵局，建築很好拍。", s:"wikiPost"},
+   {c:"訂票／營業", at:"d2n", t:"有「i 郵箱」可 24 小時寄貨，買茶葉可直接寄回家；郵局營業時間 <span class=\"tbd\">待確認</span>（舊新聞寫 08:00–12:00、13:00–16:30），想寄明信片 16:00 前到。", s:"tvbsPost"}],
   book:[{t:"晚餐熱門店可以先打電話訂位或到店留電話候位。", s:"lamb"}]},
 
- {id:"star", card:true, name:"觀星導覽（1/19 晚上）", days:[2],
-  tips:[
-   {t:"2027 年 1–3 月有「星遊阿里山」觀星生態體驗營：兩天一夜、每人 3,300 元，夜間到小笠原山用望遠鏡觀星，隔天搭祝山線看日出。", s:"star"},
-   {t:"主辦：林業保育署嘉義分署與嘉義市天文協會；適合國小 2 年級以上與成人。", s:"ltnStar"},
-   {t:"阿里山賓館曾有住宿送「小笠原山夜遊觀星」，已過期。", s:"storm"},
-   {t:"萬國別館有沒有代訂觀星：查不到。", s:null, tbd:true},
-   {t:"沒參加導覽的話，晚上別自己摸黑走到小笠原山；觀日步道也在封閉中。", s:"guanri"}],
-  book:[{t:"觀星營 2026/12/5 09:00 已開放網路報名，三梯次；各梯次日期、會不會剛好 1/18–19、還有沒有名額待確認，請到報名網站或向主辦單位詢問。", s:"star"}]},
+ {id:"night1", card:true, name:"1/18 晚上去祝山看星星：怎麼去、安不安全", tips:[
+   {c:"交通／抵達", at:"d1i", t:"<b>結論：搭遊園車「祝山觀星專線」來回，不建議夜間走路。</b>晚上沒有祝山線小火車；觀日步道封閉。", s:"ebus"},
+   {c:"步道安全", at:"d1i", t:"如果走路：萬國別館 → 祝山車站走祝山林道（產業道路），Google 步行 <b>約 1 小時 3 分、3.5 公里</b>，一路上坡（爬升約 200 多公尺）。", s:"gmapWalk"},
+   {c:"步道安全", at:"d1i", t:"祝山林道：官方寫「行人可自由通行」，0K+710、1K+680 設管制哨；<b>4K+100–4K+300 有落石</b>紀錄、近期有刨鋪施工；頁面沒寫夜間規定。", s:"lindao"},
+   {c:"步道安全", at:"d1i", t:"查不到林道有路燈的資料，視為全暗；遊園車、公務車會在同一條路上行駛；回程 21:00 後更冷。所以<b>夜間步行不建議</b>，四人一定要走就全程頭燈＋反光背心、靠邊、不要分散。", s:"plan"},
+   {c:"訂票／營業", at:"d1i", t:"其他選擇：「星遊阿里山」觀星營（嘉義分署＋嘉義市天文協會）兩天一夜、每人 3,300，1–3 月三梯次；先前查到第一梯是 1/9–10，<b>1/18 沒有梯次</b>（以報名網站為準）。", s:"chiayiStar"},
+   {c:"天氣保暖", at:"d1i", t:"<b>月亮</b>：1/18 約 13:00 月出、1/19 約 03:00 月落，亮面約 78%；19:00–21:00 月亮幾乎在頭頂，<b>只看得到亮星、行星和月亮本身，看不到銀河</b>。最暗的時段是 <b>1/19 03:00–05:20</b>：隔天清晨去搭祝山線時抬頭看最清楚。", s:"moon"},
+   {c:"天氣保暖", at:"d1i", t:"山上夜間可能 0°C 以下，全部保暖衣物都穿上；帶<b>紅光頭燈</b>（白光會破壞大家的暗適應），不要用手機閃光燈。", s:"park"},
+   {c:"步道安全", at:"d1i", t:"天候不佳遊園車會取消：改在旅館、遊客中心或阿里山車站附近空曠處看就好，不要自己摸黑上祝山。", s:"ebus"}]},
 
- {id:"drive3", card:true, name:"Day 3 開車路線：阿里山 → 奮起湖 → 台中", days:[3], link:"https://www.google.com/maps/dir/?api=1&origin=%E9%98%BF%E9%87%8C%E5%B1%B1%E8%90%AC%E5%9C%8B%E5%88%A5%E9%A4%A8&destination=%E6%B8%85%E6%B0%B4%E7%81%AB%E8%BB%8A%E7%AB%99&waypoints=%E5%A5%AE%E8%B5%B7%E6%B9%96%E8%80%81%E8%A1%97&travelmode=driving",
-  tips:[
-   {t:"往奮起湖：台18線下山到石棹（7-11 石棹門市）轉縣道169線。", s:"twnet"},
-   {t:"官方那頁寫奮起湖「有免費停車場」是舊資料：2025/1/1 起第一、二、三停車場都收費。", s:"fqhPark"},
-   {t:"山上常起霧，開車要特別小心；169 線路況、會車：沒查到具體心得。", s:"fqh"},
-   {t:"盡量在天黑前下到平地；寒流時清晨與夜間最容易結冰。", s:"tvbsIce"}],
-  book:[{t:"不用預約。接人時間<b>待和哥哥確認</b>。", s:null}]},
+ {id:"star2", card:true, name:"備案：1/19 晚上觀星（如果 1/18 天氣不好就改到這天）", tips:[
+   {c:"交通／抵達", at:"d2o", t:"同樣搭遊園車祝山觀星專線：19:00 發車，當天 17:30–18:50 在遊客中心站（旅館旁）買票，需預約、視天候。", s:"ebus"},
+   {c:"天氣保暖", at:"d2o", t:"月亮：1/19 約 14:00 月出、1/20 約 04:10 月落，亮面約 87%，晚上比 1/18 更亮。", s:"moon"},
+   {c:"訂票／營業", at:"d2o", t:"預約時直接問：1/18 如果取消，能不能改 1/19。", s:"plan"}]},
 
- {id:"fqh", name:"奮起湖老街", days:[3], lat:23.5053414, lng:120.6949203, q:"奮起湖老街",
-  tips:[
-   {t:"停車：第一、第二停車場每半小時 20 元（當日無上限）；第三停車場每半小時 15 元、上限 150 元；車牌辨識、可用電子支付。", s:"fqhPark"},
-   {t:"老街上方的收費停車場最近，走約 5 分鐘到老街。", s:"fqh"},
-   {t:"鐵路便當兩大家：奮起湖大飯店（緊鄰車站）、阿良鐵支路便當（現炸紅糟排骨）。", s:"fqhFood"},
-   {t:"店家大約 09:00–17:00；甜甜圈假日要排隊、愛玉賣完就收攤，早點去。", s:"fqh"},
-   {t:"必看老火車頭庫房；月台可以拍照但不要站上鐵軌。", s:"fqh"}],
-  book:[{t:"不用預約。1/20 是週三，各店公休日<span class=\"tbd\">待確認</span>，出發前用 Google 地圖看營業時間。", s:null}]}
+ {id:"busstop", name:"阿里山轉運站（7322 上車）", lat:23.5083884, lng:120.8015661, tips:[
+   {c:"交通／抵達", at:"d3a", t:"從萬國別館往遊樂區入口方向走下坡約 400 公尺，拖行李約 10 分鐘（預估）。", s:"plan"},
+   {c:"訂票／營業", at:"d3a", t:"有預約的人<b>發車前 10 分鐘出示 QR Code 報到</b>，前 5 分鐘還沒報到座位會釋出。", s:"picnic"},
+   {c:"訂票／營業", at:"d3a", t:"轉運站內的委外營運空間 2026/10 還在招標，站內商店、餐飲 1 月有沒有開 <span class=\"tbd\">待確認</span>；早餐在旅館吃飽、帶點心上車。", s:"transit"}]},
+
+ {id:"cyst", name:"臺鐵嘉義站（哥哥接人）", lat:23.4791568, lng:120.4411975, tips:[
+   {c:"交通／抵達", at:"d3b", t:"7322 從 11:40 到 14:10 約 2.5 小時，山路很彎，暈車的人上車前吃藥。", s:"tw7322"},
+   {c:"交通／抵達", at:"d3b", t:"時刻表註明「中途站點僅為預估時間，遇施工或車輛管制將延遲」；台18線 70.1K 平日管制，<b>請哥哥抓 14:10–14:40 之間到</b>，用電話聯絡。", s:"tw7322"},
+   {c:"交通／抵達", at:"d3b", t:"沒趕上 11:40：下一班 12:40（7322C）→ 15:10，可現場候補。", s:"tw7322"}]},
+
+ {id:"lunch", name:"嘉義市區午餐（火雞肉飯）", lat:23.4765700, lng:120.4574500, tips:[
+   {c:"交通／抵達", at:"d3c", t:"地圖先以「民主火雞肉飯」定位（附設停車場，哥哥的車最好停）；換別家的話到了再改導航。", s:"journey"},
+   {c:"餐食", at:"d3c", t:"14:30 左右才吃午餐，早上在旅館吃飽、公車上帶點心。嘉義老店常賣完就關門，出發前在 Google 地圖確認當天營業；阿溪火雞肉飯週三、週四休，避開。", s:"stTaste"},
+   {c:"餐食", at:"d3c", t:"下面推薦店家都查到週三有營業，但營業時間各來源不一，以店家公告為準。", s:"plan"}],
+  shops:[
+   {name:"民主火雞肉飯", addr:"嘉義市東區民族路149號", hours:"每天 10:00–20:40", off:"未列公休", park:"附設停車場，哥哥開車最方便", tips:[
+     {t:"Google 4.2 星、評論破萬則；平日假日人都多。", s:"stTaste"},{t:"招牌火雞腿肉片飯，油蔥酥是自製的。", s:"stTaste"},{t:"有附設停車場。", s:"journey"}]},
+   {name:"桃城三禾火雞肉飯", addr:"嘉義市東區民權路97號", hours:"10:00–19:00", off:"週四、週五（另一說只休週四），週三有開", park:"在 KANO 園區旁，作者說停車方便", tips:[
+     {t:"Google 4.4 星；雞肉飯一碗約 35 元，分量不少。", s:"stTaste"},{t:"三色蛋幾乎每桌都點，焢肉、豬皮也推。", s:"stTaste"}]},
+   {name:"和平嘉義火雞肉飯", addr:"嘉義市東區和平路107號", hours:"每天 07:30–17:00", off:"未列公休", park:"<span class=\"tbd\">待確認</span>", tips:[
+     {t:"火雞片飯肉片較厚，不放油蔥酥和蘿蔔片。", s:"stTaste"},{t:"米飯偏軟；一人約 100 元內吃飽，平日也常排隊。", s:"stTaste"}]},
+   {name:"阿宏師火雞肉飯（光華總店）", addr:"嘉義市東區光華路108號", hours:"每天 10:30–20:00", off:"未列公休", park:"<span class=\"tbd\">待確認</span>", tips:[
+     {t:"火雞肉飯加一顆荷包蛋是老饕吃法。", s:"stTaste"},{t:"白天、晚上都常排隊。", s:"journey"}]},
+   {name:"林聰明沙鍋魚頭（非雞肉飯，嘉義名店）", addr:"創始店：嘉義市東區中正路361號；光華店：光華路122號", hours:"11:30–21:00（另一來源寫週二公休、週三 11:00–20:00）", off:"可能週二，週三有開", park:"店家沒有停車場，附近難停，作者建議往中山路找", tips:[
+     {t:"內用先抽號碼牌、外帶另外排；創始店排很長，光華店約等 30 分鐘。", s:"linCong"},{t:"招牌沙鍋魚頭：沙茶湯底，有豆皮、三層肉、木耳。", s:"linCong"},{t:"營業時間各來源不同，出發前確認。", s:"yamLin"}]}
+  ],
+  book:[{t:"都不用訂位，現場排隊。", s:"plan"}]}
+];
+SPOTS.forEach(function(s){ s.tips = s.tips || []; s.book = s.book || []; });
+
+/* ---------- 全程共同提醒（抽屜） ---------- */
+var COMMON = [
+ {c:"天氣保暖", t:"官方：遊樂區年均溫 10.6°C，冬季最低可到 −1.8°C；早晚溫差大、<b>午後多濃霧</b>。洋蔥式穿搭，清晨、夜晚把全部保暖衣物穿上。", s:"park"},
+ {c:"天氣保暖", t:"出發前 3 天看氣象署低溫特報；有寒流就跟哥哥討論雪鏈或改期。", s:"tvbsIce"},
+ {c:"步道安全", t:"木棧道、石階潮濕時很滑，穿防滑好走的鞋；網友也建議帶頭燈。", s:"danny"},
+ {c:"步道安全", t:"<b>獼猴</b>：祝山、小笠原、沼平、香林一帶常見；食物收進背包、不餵食、不對視（官方「防猴三不」）。", s:"park"},
+ {c:"步道安全", t:"<b>不要走鐵軌</b>：支線都還在營運，違反鐵路法可罰 1–5 萬元。", s:"mianyue"},
+ {c:"步道安全", t:"步道內手機常沒訊號，先下載離線地圖；山區天黑得早（日落約 17:34）。", s:"shuishanOff"},
+ {c:"訂票／營業", t:"山上部分店家只收現金，帶些零錢；支線小火車要紙本票，三天的票放同一個夾鏈袋。", s:"tripoolFood"},
+ {c:"訂票／營業", t:"颱風、豪雨或低溫時支線可能停駛（例：2026/10/23 颱風停駛、10/24 恢復），出發前一天看林鐵處最新消息。", s:"railTyphoon"}
 ];
 
-
-/* ---------- 整修／封閉／管制（查詢 2026/12/12） ----------
-   affects: 受影響的景點 id；level: "warn" 會在清單顯示 ⚠ 標籤 */
+/* ---------- 最新公告（查詢 2026/12/12；date 用來由新到舊排序，沒有日期的排最後） ----------
+   level: warn = 清單上顯示 ⚠ 標籤；affects: 受影響的地點 id */
 var NOTICES = [
- {id:"giant", level:"warn", title:"巨木群棧道(1)（香林神木－神木車站段）施工封閉",
-  period:"2026/1/19 – 2027/5/31", posted:"2026/1/12 林業保育署嘉義分署",
-  body:"木棧道更新及步道改善，1/19 去的時候仍封閉。",
-  alt:"要去神木車站、香林神木，改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>，依現場改道指標走。",
-  affects:["giant","shenmu","ciyun","shuling"], src:["giantClose"]},
- {id:"guanri", level:"warn", title:"觀日步道施工封閉",
-  period:"2026/11/1 – 2027/10/31", posted:"2026/10/6 林業保育署嘉義分署（新聞稿與媒體報導）",
-  body:"石板步道更新。觀日步道是從遊樂區步行往祝山觀日區、小笠原山的路線。",
-  alt:"搭祝山線上去、<b>也搭祝山線回來</b>，不要沿觀日步道走回沼平；步行前往要改由第二管制哨進入。",
-  affects:["zhushan","xiaoliyuan"], src:["guanri","guanriUdn","danny"]},
- {id:"tashan", level:"warn", title:"塔山步道 2K–3.5K 封閉（0K–2K 已開放）",
-  period:"0K–2K 自 2026/9/1 開放；2K–3.5K 封閉至 2027 年 6 月底", posted:"2026/6/25 林業保育署",
-  body:"0K+220 跨鐵道陸橋等木結構劣化整修。網友 2026/10 實走：只開放到 2K 木平台。",
-  alt:"走到 2K 木平台就原路折返；不要走鐵軌（祝山線仍營運，違規可罰 1–5 萬元）。",
-  affects:["tashan"], src:["hike","mianyue"]},
- {id:"t18", level:"warn", title:"台18線阿里山公路 多處施工管制",
-  period:"70K+090–70K+450 福山明隧道：2026/12/7 – 2027/6/22", posted:"阿里山國家風景區管理處彙整，2026/12/8 更新",
-  body:"<ul><li>70.1K 福山路段明隧道：每日 07:00–17:00 機動管制，每施工 20 分鐘放行 1 次，<b>例假日不管制</b>；1/18（一）、1/20（三）是平日，會遇到。</li><li>38.5K、58.5K、60.3K、70.1K 彎道與明隧道工程：單線雙向輪放，白天交管人員指揮、夜間紅綠燈；38.5K 預計 2026/12/20 完工、58.5K 預計 12 月底，60.3K 到 2027/7/31，70.1K 到 2027 年 7 月底。</li><li>58.8K–59.7K 下邊坡災害修復：至 2027/6/16，減速慢行依指揮。</li></ul>",
-  alt:"上山、下山各多留 <b>30 分鐘以上</b>（網友建議至少 30 分鐘緩衝），依號誌與交管人員通行。",
-  affects:["drive1","drive3","start"], src:["aliRoad","ltnRoad"]},
- {id:"c169", level:"info", title:"縣道169線 石棹–達邦段（21.9K–34K）不定時交通管制",
-  period:"2026/6/29 – 2027/11/30", posted:"阿里山國家風景區管理處彙整，2026/12/8 更新",
-  body:"瓶頸路段改善工程。往奮起湖會走 169 線，這段是否在你們會經過的範圍<span class=\"tbd\">待確認</span>。",
-  alt:"依現場交通指揮；出發前用 Google Maps 看即時路況。",
-  affects:["drive3"], src:["aliRoad"]},
- {id:"t159a", level:"ok", title:"台159甲線：查無施工管制公告",
-  period:"查詢時", posted:"—", body:"這次行程不會走 159甲；台18線坍方封閉時曾作為改道路線。", alt:"", affects:[], src:[]},
- {id:"rail", level:"ok", title:"林業鐵路支線（祝山、沼平、神木線）：查無 12 月施工停駛公告",
-  period:"查詢時", posted:"—", body:"支線曾因颱風、豪雨預警性停駛（例：2026/10 颱風時沼平、神木線停駛）。", alt:"出發前一天看林鐵處最新消息。", affects:[], src:["railNews"]},
- {id:"shuishan", level:"ok", title:"水山療癒步道：官方標示全線開放",
-  period:"查詢時", posted:"台灣山林悠遊網", body:"2026/8 曾因天候暫停開放，之後官方頁面標示全線開放（含檜木桁架鐵路橋段）。", alt:"", affects:[], src:["shuishanOff","biji"]},
- {id:"others", level:"ok", title:"姊妹潭、受鎮宮、慈雲寺建築、阿里山郵局、奮起湖老街與車庫、園區廁所：查無整修公告",
-  period:"查詢時", posted:"—", body:"奮起湖車庫已於 2024 年整建完成。慈雲寺本身沒有整修公告，但旁邊的巨木群棧道(1) 封閉中（見上）。", alt:"", affects:[], src:["fqhGarage"]}
+ {date:"2026-12-12", level:"info", by:"阿里山林鐵處（首頁公告）", title:"祝山線觀日列車 12/12 05:40 開車，回程末班 07:30",
+  period:"每日 16:30 公告隔天時間", impact:"<b>Day 2 清晨</b>祝山線去回程：1/19 實際時間看 1/18 16:30 公告；回程末班大約 07:30，看完日出要趕回車站。",
+  body:"發車時間每天依日出調整；1 月中旬日出比 12 月中旬晚幾分鐘。", alt:"", affects:[], src:["railHome","railTT"]},
+ {date:"2026-12-08", level:"warn", by:"阿里山國家風景區管理處（彙整頁更新）；自由時報 2026/11/14 報導", title:"台18線阿里山公路多處施工管制",
+  period:"70.1K 福山明隧道 2026/12/7–2027/6/22；60.3K 到 2027/7/31；58.8K–59.7K 到 2027/6/16", impact:"<b>Day 1</b> 哥哥送上山、自行下山；<b>Day 3</b> 7322 公車下山可能延誤 → 哥哥到嘉義站接人的時間。",
+  body:"<ul><li>70.1K：平日 07:00–17:00 機動管制，每施工 20 分鐘放行 1 次，<b>例假日不管制</b>（1/18 一、1/20 三都是平日）。</li><li>38.5K、58.5K、60.3K：單線雙向輪放（38.5K 預計 2026/12/20、58.5K 預計 12 月底完工）。</li></ul>",
+  alt:"哥哥每趟多留 30 分鐘；Day 3 接人抓 14:10–14:40，用電話聯絡。", affects:["drive1","cyst"], src:["aliRoad","ltnRoad"]},
+ {date:"2026-12-03", level:"info", by:"林業保育署嘉義分署（新聞稿）", title:"「星遊阿里山」觀星生態體驗營 2027/1–3 月三梯次",
+  period:"2026/12/5 09:00 開放報名；活動 2027/1–3 月", impact:"<b>Day 1 晚觀星</b>：營隊是兩天一夜套裝（每人 3,300），先前查到第一梯 1/9–10，1/18 沒有梯次 → 改搭遊園車觀星專線。",
+  body:"內容：小笠原山觀星、隔天祝山線日出、巨木群棧道與水山療癒步道；報名網站 goo.gl/8iVNmb。", alt:"", affects:[], src:["chiayiStar","star"]},
+ {date:"2026-12-03", level:"info", by:"阿里山林鐵處（最新消息）", title:"2027 元旦觀日列車 12/10 起分階段預售",
+  period:"只適用 2027/1/1", impact:"<b>不影響</b>你們的日期；1/19 祝山線照一般規則 1/5 06:00 網訂。",
+  body:"元旦首班 02:50、回程 07:15–09:15；網訂 12/18–12/30，每個身分證 6 張。", alt:"", affects:[], src:["railNY"]},
+ {date:"2026-11-24", level:"warn", by:"林業保育署嘉義分署（祝山林道路況頁，巡查日期）", title:"祝山林道：刨鋪施工、4K+100–4K+300 落石",
+  period:"施工 08:00–17:00，部分路段全線封閉、機動放行；結束日期頁面未寫", impact:"<b>Day 1 晚</b>若走路上祝山會經過（所以建議搭遊園車）；<b>Day 2 上午</b>沼平 → 水山療癒步道口那段。",
+  body:"行人可自由通行；0K+710、1K+680 設管制哨；另有坑洞、護欄損壞紀錄（尚未影響通行）。頁面沒寫夜間規定。", alt:"白天依現場指揮通過；晚上不要步行。", affects:["shuishan","night1"], src:["lindao"]},
+ {date:"2026-10-30", level:"info", by:"阿里山林鐵處（最新消息）", title:"沼平線 11/4 暫停掛檜木車廂；同日公告與警方取締行走軌道",
+  period:"2026/11/4 單日", impact:"<b>不影響</b>（平常週三沼平線掛檜木車廂，你們 1/18 週一搭）。走鐵軌取締 → Day 1 塔山步道不要下鐵軌。",
+  body:"", alt:"", affects:[], src:["railZp"]},
+ {date:"2026-10-22", level:"info", by:"阿里山林鐵處（最新消息）", title:"颱風停駛：10/23 祝山線停駛、本線停駛；10/24 沼平、神木線 13:00 恢復",
+  period:"2026/10/22–10/25（已結束）", impact:"參考：天候不佳時 <b>Day 1 沼平線、Day 2 祝山／神木線</b>可能停駛，出發前一天看最新消息。",
+  body:"支線停駛時配合遊樂區開放時間營運。", alt:"支線停駛時三段都可以步行替代（祝山只能白天走祝山林道）。", affects:[], src:["railTyphoon","railResume"]},
+ {date:"2026-10-13", level:"info", by:"林業保育署嘉義分署（業務公告）", title:"阿里山遊樂區入口轉運站委外營運空間第三次標租",
+  period:"招標中", impact:"<b>Day 3</b> 在轉運站等 7322：站內商店、餐飲不一定有開。", body:"", alt:"早餐在旅館吃飽、自備點心。", affects:[], src:["transit"]},
+ {date:"2026-10-06", level:"warn", by:"林業保育署嘉義分署（新聞稿）", title:"觀日步道施工封閉",
+  period:"2026/11/1 – 2027/10/31", impact:"<b>Day 1 晚</b>不能走觀日步道上祝山；<b>Day 2 清晨</b>看完日出要搭祝山線回、不能走回沼平。",
+  body:"石板步道更新。", alt:"搭祝山線去回；步行改由祝山林道（第二管制哨），只建議白天。", affects:["zhushan","xiaoliyuan","night1"], src:["guanri","guanriUdn"]},
+ {date:"2026-06-25", level:"warn", by:"林業保育署（山林悠遊網公告）", title:"塔山步道 2K–3.5K 封閉（0K–2K 已開放）",
+  period:"0K–2K 自 2026/9/1 開放；2K–3.5K 封閉至 2027 年 6 月底", impact:"<b>Day 1 下午</b>塔山步道只走到 2K 木平台就折返。",
+  body:"0K+220 跨鐵道陸橋等木結構整修。網友 2026/10 實走：只到 2K。", alt:"", affects:["tashan"], src:["hike","mianyue"]},
+ {date:"2026-01-12", level:"warn", by:"林業保育署嘉義分署（山林悠遊網）", title:"巨木群棧道(1)（香林神木－神木車站段）封閉",
+  period:"2026/1/19 – 2027/5/31", impact:"<b>Day 2 下午</b> 慈雲寺 → 神木車站要改道。",
+  body:"木棧道更新及步道改善。", alt:"改走<b>慈雲寺下方步道</b>和<b>巨木群棧道(2)</b>，依現場指標。", affects:["giant","shenmu","ciyun","shuling"], src:["giantClose"]},
+ {date:"2024-07-06", level:"info", by:"阿里山林鐵處（支線時刻表）", title:"目前公告的支線班表（2024/7/6 起適用）",
+  period:"2024/7/6 起；2027 年 1 月班表<span class=\"tbd\">待確認</span>", impact:"<b>Day 1</b> 沼平線 13:00、<b>Day 2</b> 神木線 14:00 都照這份班表排。",
+  body:"沼平線阿里山發車 09:00–11:30 每 30 分、13:00–14:30 每 30 分、15:10、15:40（中午 11:30–13:00 沒車）；神木線阿里山發 09:40–15:50、神木回程 10:00–16:10。", alt:"", affects:[], src:["railTT"]},
+ {date:"", level:"info", by:"台灣好行 阿里山線時刻表頁（公告未標發布日）", title:"7322 時刻表：中途站為預估時間；其他路線異動",
+  period:"頁面未標起適用日", impact:"<b>Day 3</b> 7322 到臺鐵嘉義站的時間可能延誤。",
+  body:"頁面公告：7329 高鐵線阿里山 14:40 班次 117/1/1 起改 15:40（不同路線，不影響）。", alt:"", affects:[], src:["tw7322"]},
+ {date:"", level:"info", by:"台灣山林悠遊網 遊樂區頁（未標日期）", title:"電動遊園車：祝山觀星專線每日 19:00（需預約、視天候）",
+  period:"頁面未標日期，查詢 2026/12/12", impact:"<b>Day 1 晚</b>去祝山看星星的交通方式；1/18 當天有沒有開<span class=\"tbd\">待電話確認</span>。",
+  body:"當日 17:30–18:50 遊客中心站購票，活動時段 19:00–21:00；350 元（需持去回套票）。", alt:"", affects:[], src:["ebus"]},
+ {date:"", level:"ok", by:"台灣山林悠遊網", title:"水山療癒步道：官方標示全線開放", period:"查詢 2026/12/11", impact:"Day 2 上午照常走。",
+  body:"2026/8 曾因天候暫停開放，之後恢復。", alt:"", affects:[], src:["shuishanOff","biji"]},
+ {date:"", level:"ok", by:"—", title:"查無公告：嘉義縣公車處、公路局近三個月；寒假／春節疏運；姊妹潭、受鎮宮、郵局整修", period:"查詢 2026/12/12", impact:"無。",
+  body:"公路局近期只查到較早的台18線 35K 觸口坍方預警封閉（不在近三個月）。", alt:"", affects:[], src:[]}
 ];
-S.aliRoad = {n:"阿里山管理處 台18線管制彙整（2026/12/8 更新）", u:"https://www.ali-nsa.net/zh-tw/event/news/2584"};
-S.ltnRoad = {n:"自由時報 2026/11/14", u:"https://news.ltn.com.tw/news/life/breakingnews/5640284"};
-S.railNews = {n:"林鐵處 最新消息", u:"https://afrch.forest.gov.tw/"};
-S.fqhGarage = {n:"自由時報 奮起湖車庫整建", u:"https://news.ltn.com.tw/news/ChiayiCounty/paper/1689958"};
 
-/* ---------- 逐段行程 ----------
-   每一項 = 從上一站到這一站；dur 預估分鐘；stay 抵達後停留分鐘；extra 額外顯示的卡片 */
+/* ---------- 每一段行程 ----------
+   每一項 = 從上一站到這一站；dur 分鐘；stay 抵達後停留分鐘（時間寫死，不做推算）
+   how 怎麼前往；trip 班次；fare 費用（4 人）；buy 要不要先買票；altMap 另一張參考地圖 */
 var DAYS = {
- 1:{date:"2027-01-18", title:"開車上山 → 沼平 → 塔山步道 → 姊妹潭 → 夕陽", start:"07:00", legs:[
-   {from:"start", to:"hotel", mode:"drive", dur:210, stay:15, stayNote:"買門票、停車、萬國別館寄放行李", note:"出發時間待和哥哥確認；車程為估算，台18線施工管制請多留 30 分鐘。", extra:["drive1"]},
-   {from:"hotel", to:"station", mode:"walk", dur:8, stay:80, stayNote:"商店街早點吃午餐、到車站領祝山線紙本票"},
-   {from:"station", to:"zhaoping", mode:"rail", line:"沼平線", dur:6, stay:25, stayNote:"逛沼平公園", rail:"在<b>阿里山車站</b>上車，搭<b>沼平線</b>到<b>沼平站</b>（終點）下車，約 6 分鐘。網友整理首班 09:00；2027 年 1 月班次<b>依當日公告</b>，到車站看下一班。沒搭到也可以步行（約 20–30 分鐘，預估）。"},
-   {from:"zhaoping", to:"tashan", mode:"walk", dur:60, stay:10, stayNote:"2K 木平台，到這裡就折返", note:"塔山步道沿山壁上下，時間為預估；不走鐵軌。"},
-   {from:"tashan", to:"sister", mode:"walk", dur:50, stay:40, stayNote:"姊潭、妹潭繞一圈", note:"原路折返到妹潭附近出步道。"},
-   {from:"sister", to:"station", mode:"walk", dur:30, stay:105, stayNote:"16:30 看祝山線公告、商店街、車站周邊看晚霞（日落約 17:34）"},
-   {from:"station", to:"hotel", mode:"walk", dur:8, stay:0, stayNote:"晚餐後回旅館，早點睡"}
+ 1:{date:"2027-01-18", title:"哥哥送上山 → 沼平線 → 塔山步道 → 姊妹潭 → 晚上遊園車上祝山看星星", start:"07:00",
+  common:[
+   {c:"天氣保暖", t:"今天從平地上到 2,200 公尺，下午容易起霧、晚上觀星最冷；羽絨外套、毛帽、手套整天帶在身上。", s:"park"},
+   {c:"訂票／營業", t:"今天要辦：中午在阿里山車站領三天的紙本車票、16:30 看祝山線公告、<b>18:50 前</b>買觀星票。", s:"plan"}],
+  legs:[
+   {id:"d1a", from:"start", to:"hotel", mode:"drive", dur:210, stay:20, stayNote:"門前下車、收費口買門票、寄放行李；哥哥自行下山", extra:["drive1"],
+    how:"哥哥開車：國道 → 台18線 → 遊樂區收費口（買門票）→ 萬國別館門前臨停。車程約 3.5 小時是估算，含 70.1K 管制等候。",
+    trip:"哥哥開車，07:00 出發（<span class=\"tbd\">待確認</span>）", fare:"油錢、過路費自行討論；門票另計", buy:"不用（門票在收費口現場買）"},
+   {id:"d1b", from:"hotel", to:"station", mode:"walk", dur:8, stay:122, stayNote:"領紙本車票、商店街吃午餐",
+    how:"步行約 8 分鐘（旅館街走到車站，約 5–10 分）。"},
+   {id:"d1c", from:"station", to:"zhaoping", mode:"rail", line:"沼平線", dur:6, stay:14, stayNote:"逛沼平公園、上廁所",
+    how:"在<b>阿里山車站</b>上車，搭<b>沼平線第 43 次 13:00</b>，13:06 到<b>沼平站</b>（終點）下車。全票 100 元 ×4 = 400。11:30 之後到 13:00 中間沒有車，提早 10 分鐘到月台。沒搭到：13:30 下一班，或走路約 20–30 分。",
+    trip:"沼平線 13:00 → 13:06（2024/7/6 起適用班表）", fare:"400", buy:"建議 1/4（一）06:00 網訂；或當天阿里山站 2F"},
+   {id:"d1d", from:"zhaoping", to:"tashan", mode:"walk", dur:60, stay:10, stayNote:"2K 木平台，到這裡就折返",
+    how:"步行：沼平站 → 塔山步道 0K → 2K 木平台，約 1 小時（預估，沿山壁上下）。"},
+   {id:"d1e", from:"tashan", to:"sister", mode:"walk", dur:50, stay:40, stayNote:"姊潭、妹潭繞一圈",
+    how:"步行：原路折返到妹潭附近出步道，約 50 分（預估）。"},
+   {id:"d1f", from:"sister", to:"station", mode:"walk", dur:30, stay:60, stayNote:"16:30 看祝山線公告、車站周邊看晚霞（日落約 17:34）",
+    how:"步行：姊妹潭 → 阿里山車站約 30 分（預估）。神木線、沼平線這時段方向不順，走路即可。"},
+   {id:"d1g", from:"station", to:"post", mode:"walk", dur:5, stay:55, stayNote:"商店街晚餐",
+    how:"步行約 5 分鐘。"},
+   {id:"d1h", from:"post", to:"vc", mode:"walk", dur:5, stay:25, stayNote:"18:50 前買觀星票；回旅館穿上全部保暖衣物、拿紅光頭燈",
+    how:"步行約 5 分鐘到<b>遊客中心站</b>（就在萬國別館旁）。"},
+   {id:"d1i", from:"vc", to:"zhushan", mode:"ebus", line:"祝山觀星專線", dur:35, stay:70, stayNote:"祝山觀星（月亮很亮，見下方說明）", extra:["night1"],
+    how:"在<b>遊客中心站</b>上車，搭遊園車<b>祝山觀星專線 19:00</b>，約 19:35 到<b>祝山站</b>（車程約 35 分是網友 2021 資料）。350 元／人，需預約、視天候；是否另需去回票<span class=\"tbd\">待確認</span>。",
+    trip:"遊園車 祝山觀星專線 19:00（需預約）", fare:"1,400–2,600（350×4；若另需去回票再加 300×4）", buy:"<b>要</b>：先打 0800-263-520 預約；當天 17:30–18:50 遊客中心站買票",
+    altMap:{from:"hotel", to:"zhushan", mode:"w", label:"看步行路線（萬國別館 → 祝山車站，Google 約 1 小時 3 分、3.5 公里）"}},
+   {id:"d1j", from:"zhushan", to:"vc", mode:"ebus", line:"觀星專線回程", dur:35, stay:0, stayNote:"",
+    how:"搭同一班遊園車回<b>遊客中心站</b>。回程發車時間<span class=\"tbd\">待確認</span>（官方活動時段 19:00–21:00；網友寫 21:00 回程），清單先以 20:45 估。",
+    trip:"觀星專線回程約 20:45（<span class=\"tbd\">待確認</span>）", fare:"含在去程", buy:"—"},
+   {id:"d1k", from:"vc", to:"hotel", mode:"walk", dur:2, stay:0, stayNote:"洗熱水澡、睡覺（隔天 05:20 出門）",
+    how:"步行 1–2 分鐘。"}
  ]},
- 2:{date:"2027-01-19", title:"祝山線日出 → 水山巨木 → 巨木群 → 神木線", start:"05:20", legs:[
-   {from:"hotel", to:"station", mode:"walk", dur:8, stay:15, stayNote:"排隊上車", note:"出發時間請依 1/18 16:30 公告的祝山線發車時間往前推。"},
-   {from:"station", to:"zhushan", mode:"rail", line:"祝山線", dur:25, stay:5, stayNote:"下車", rail:"在<b>阿里山車站</b>上車，搭<b>祝山線</b>到<b>祝山站</b>（終點）下車。發車時間<b>依 1/18 16:30 公告</b>，以公告時間為準（清單上的時間是預設值）；車程約 25 分鐘是網友紀錄。要帶紙本車票。"},
-   {from:"zhushan", to:"xiaoliyuan", mode:"walk", dur:12, stay:75, stayNote:"等日出（約 07:00 前後）"},
-   {from:"xiaoliyuan", to:"zhushan", mode:"walk", dur:12, stay:5, stayNote:"等回程車"},
-   {from:"zhushan", to:"station", mode:"rail", line:"祝山線", dur:25, stay:0, stayNote:"", rail:"在<b>祝山站</b>上車，搭<b>祝山線</b>回<b>阿里山車站</b>下車。回程班次<b>依當日現場公告</b>（元旦加班車回程是 07:15–09:15，平日班次待確認）。<b>觀日步道封閉中，不要走回去。</b>"},
-   {from:"station", to:"hotel", mode:"walk", dur:8, stay:75, stayNote:"早餐（合作餐廳）、補眠"},
-   {from:"hotel", to:"zhaoping", mode:"walk", dur:25, stay:0, stayNote:"", note:"也可以搭沼平線（依當日班次）。"},
-   {from:"zhaoping", to:"shuishan", mode:"walk", dur:35, stay:20, stayNote:"看水山巨木", note:"沿祝山林道約 15 分鐘到水山療癒步道口，再走約 863 公尺。步道內可能沒訊號。"},
-   {from:"shuishan", to:"zhaoping", mode:"walk", dur:35, stay:0, stayNote:""},
-   {from:"zhaoping", to:"shouzhen", mode:"walk", dur:25, stay:60, stayNote:"受鎮宮一帶小吃、午餐"},
-   {from:"shouzhen", to:"ciyun", mode:"walk", dur:15, stay:20, stayNote:"慈雲寺、樹靈塔", extra:["shuling"]},
-   {from:"ciyun", to:"shenmu", mode:"walk", dur:25, stay:15, stayNote:"走巨木群棧道(2)，依指標看香林神木，到神木車站", note:"巨木群棧道(1) 封閉中，依公告從<b>慈雲寺下方步道</b>接<b>巨木群棧道(2)</b>。時間為預估。", extra:["giant"]},
-   {from:"shenmu", to:"station", mode:"rail", line:"神木線", dur:7, stay:0, stayNote:"", rail:"在<b>神木車站</b>上車，搭<b>神木線</b>到<b>阿里山車站</b>下車，約 7 分鐘。班次<b>依當日公告</b>（網友整理從阿里山開出的首班 09:40），到站看下一班。"},
-   {from:"station", to:"post", mode:"walk", dur:5, stay:90, stayNote:"阿里山郵局、商店街、咖啡、伴手禮"},
-   {from:"post", to:"hotel", mode:"walk", dur:5, stay:0, stayNote:"休息；晚上若有觀星導覽再出門", extra:["star"]}
+ 2:{date:"2027-01-19", title:"祝山線日出 → 水山巨木 → 受鎮宮 → 巨木群 → 神木線", start:"05:20",
+  common:[
+   {c:"天氣保暖", t:"05:20 出門到 07:50 都在戶外，是三天最冷的時段（可能 0°C 以下）；暖暖包出門前先貼。", s:"park"},
+   {c:"拍照時段", t:"1/19 03:00 月亮已落，<b>04:30–05:20 天最暗</b>，出門排隊時抬頭看星星，比前一晚清楚。", s:"moon"},
+   {c:"步道安全", t:"今天走最多（水山、巨木群棧道），階梯與濕滑木棧道多，量力而為。", s:"dm"}],
+  legs:[
+   {id:"d2a", from:"hotel", to:"station", mode:"walk", dur:8, stay:15, stayNote:"排隊上車", note:"出門時間依 1/18 16:30 公告的祝山線發車時間往前推 25 分鐘。",
+    how:"步行約 8 分鐘到阿里山車站，提前 15 分鐘排隊。"},
+   {id:"d2b", from:"station", to:"zhushan", mode:"rail", line:"祝山線", dur:25, stay:0, stayNote:"下車",
+    how:"在<b>阿里山車站</b>上車，搭<b>祝山線</b>到<b>祝山站</b>（終點）。發車時間依 1/18 16:30 公告（2026/12/12 是 05:40），清單以 05:43 估。全票 150 ×4 = 600。要紙本票。",
+    trip:"祝山線，時間依前一天 16:30 公告（12/12 為 05:40）", fare:"600", buy:"<b>要</b>：1/5（二）06:00 網訂，領紙本"},
+   {id:"d2c", from:"zhushan", to:"xiaoliyuan", mode:"walk", dur:12, stay:50, stayNote:"等日出（約 07:00 前後）",
+    how:"步行約 10–12 分鐘（先下坡再上坡），開頭燈。"},
+   {id:"d2d", from:"xiaoliyuan", to:"zhushan", mode:"walk", dur:12, stay:3, stayNote:"搭回程車",
+    how:"步行約 12 分鐘回祝山車站。"},
+   {id:"d2e", from:"zhushan", to:"station", mode:"rail", line:"祝山線", dur:25, stay:0, stayNote:"",
+    how:"在<b>祝山站</b>上車，搭<b>祝山線</b>回<b>阿里山車站</b>。回程依現場公告（12/12 末班 07:30）。<b>觀日步道封閉，不要走回去。</b>沒趕上：遊園車祝山站 09:30 下山（150 元／人），或白天走祝山林道約 1 小時。",
+    trip:"祝山線回程，依現場公告（12/12 末班 07:30）", fare:"600", buy:"同上（去回一起訂）"},
+   {id:"d2f", from:"station", to:"hotel", mode:"walk", dur:8, stay:72, stayNote:"早餐（合作餐廳）、補眠",
+    how:"步行約 8 分鐘。"},
+   {id:"d2g", from:"hotel", to:"zhaoping", mode:"walk", dur:27, stay:0, stayNote:"",
+    how:"步行：Google 約 27 分、1.6 公里。也可搭遊園車沼平線（70 元／人，機動發車）或沼平線小火車 09:30（100 元／人）。"},
+   {id:"d2h", from:"zhaoping", to:"shuishan", mode:"walk", dur:35, stay:20, stayNote:"看水山巨木",
+    how:"步行：沼平 → 沿祝山林道約 15 分到水山療癒步道口 → 再走約 863 公尺，共約 35 分（預估）。遊園車也有水山療癒步道站（100 元／人，班次待確認）。"},
+   {id:"d2i", from:"shuishan", to:"zhaoping", mode:"walk", dur:35, stay:0, stayNote:"",
+    how:"原路走回沼平，約 35 分（預估）。"},
+   {id:"d2j", from:"zhaoping", to:"shouzhen", mode:"walk", dur:25, stay:60, stayNote:"受鎮宮一帶小吃、午餐",
+    how:"步行：沼平 → 姊妹潭方向 → 木蘭園 → 受鎮宮，約 25 分（預估）。"},
+   {id:"d2k", from:"shouzhen", to:"ciyun", mode:"walk", dur:15, stay:20, stayNote:"慈雲寺、樹靈塔", extra:["shuling"],
+    how:"步行約 15 分（預估）。"},
+   {id:"d2l", from:"ciyun", to:"shenmu", mode:"walk", dur:25, stay:28, stayNote:"巨木群棧道(2)、香林神木，到神木車站等 14:00 的車", extra:["giant"],
+    how:"步行：<b>慈雲寺下方步道</b> → <b>巨木群棧道(2)</b>（約 450 公尺）→ 神木車站，約 25 分（預估）。巨木群棧道(1) 封閉中。"},
+   {id:"d2m", from:"shenmu", to:"station", mode:"rail", line:"神木線", dur:7, stay:0, stayNote:"",
+    how:"在<b>神木車站</b>上車，搭<b>神木線第 113 次 14:00</b>，14:07 到<b>阿里山車站</b>。全票 100 ×4 = 400。錯過：14:30、15:10、15:40、16:10。",
+    trip:"神木線 14:00 → 14:07（2024/7/6 起適用班表）", fare:"400", buy:"建議 1/5（二）06:00 網訂；或現場"},
+   {id:"d2n", from:"station", to:"post", mode:"walk", dur:5, stay:90, stayNote:"阿里山郵局、商店街、咖啡、伴手禮",
+    how:"步行約 5 分鐘。"},
+   {id:"d2o", from:"post", to:"hotel", mode:"walk", dur:5, stay:0, stayNote:"休息；1/18 沒看成星星的話晚上改這天", extra:["star2"],
+    how:"步行約 5 分鐘。"}
  ]},
- 3:{date:"2027-01-20", title:"退房 → 哥哥接 → 奮起湖 → 回台中", start:"10:45", legs:[
-   {from:"hotel", to:"fqh", mode:"drive", dur:60, stay:150, stayNote:"奮起湖老街、鐵路便當、老火車頭庫房；停第一／第二停車場", note:"出發時間 = 哥哥接到人的時間，<b>待和哥哥確認</b>；車程為估算。", extra:["drive3"]},
-   {from:"fqh", to:"start", mode:"drive", dur:180, stay:0, stayNote:"到家", note:"車程為估算；台18線有施工管制，多留 30 分鐘，盡量天黑前下山。"}
+ 3:{date:"2027-01-20", title:"退房 → 7322 公車下山 → 哥哥在嘉義站接 → 火雞肉飯 → 回台中", start:"11:10",
+  common:[
+   {c:"交通／抵達", t:"今天的關鍵：<b>11:30 前</b>到轉運站出示 QR Code 報到，搭 11:40 的 7322；沒預約到就 11:00 前去排候補。", s:"picnic"},
+   {c:"餐食", t:"午餐要到 14:30 左右；早餐在旅館吃飽、帶點心上車。", s:"plan"}],
+  legs:[
+   {id:"d3a", from:"hotel", to:"busstop", mode:"walk", dur:10, stay:20, stayNote:"QR Code 報到、等車", note:"早上：07:00–11:00 早餐、整理行李、退房，可以在旅館附近散步。",
+    how:"步行約 10 分鐘（約 400 公尺，下坡，拖行李預估）。"},
+   {id:"d3b", from:"busstop", to:"cyst", mode:"bus", line:"7322", dur:150, stay:5, stayNote:"哥哥接人",
+    how:"在<b>阿里山轉運站</b>上車，搭<b>台灣好行 7322 11:40</b>（直達嘉義），14:10 到<b>臺鐵嘉義站</b>下車。電子票證 214、現金 244 ×4 = 856–976。可能因台18線管制延誤。",
+    trip:"7322 11:40 → 14:10（備用 12:40 7322C → 15:10）", fare:"856–976", buy:"<b>要</b>：2026/12/22（二）00:00 預約座位"},
+   {id:"d3c", from:"cyst", to:"lunch", mode:"drive", dur:10, stay:60, stayNote:"火雞肉飯（店家推薦點開看）",
+    how:"哥哥開車約 10 分鐘（估算）。",
+    trip:"哥哥開車", fare:"—", buy:"不用"},
+   {id:"d3d", from:"lunch", to:"start", mode:"drive", dur:80, stay:0, stayNote:"到家",
+    how:"哥哥開車走國道回台中清水／沙鹿，約 1 小時 20 分（估算）。",
+    trip:"哥哥開車", fare:"油錢、過路費自行討論", buy:"不用"}
  ]}
 };
-var RAIL_PATHS = {
-  "station>zhaoping":["station","zhaoping"],
-  "station>zhushan":["station","zhaoping","zhushan"],
-  "zhushan>station":["zhushan","zhaoping","station"],
-  "shenmu>station":["shenmu","station"]
-};
-var MODE_TXT = {walk:"步行", drive:"開車", rail:"小火車"};
-var COLORS = {drive:"#d0451b", walk:"#2f7d4f", rail:"#6b3fa0"};
-var DAYCOLORS = {1:"#2f6b4f", 2:"#2b5d9c", 3:"#a0521c"};
+var MODE_TXT = {walk:"步行", drive:"開車", rail:"小火車", bus:"公車", ebus:"遊園車"};
 var SPOT_BY = {}; SPOTS.forEach(function(s){ SPOT_BY[s.id] = s; });
+var LEG_BY = {};
+[1,2,3].forEach(function(d){ DAYS[d].legs.forEach(function(l, i){ l.day = d; l.idx = i; LEG_BY[l.id] = l; }); });
+
+/* 提醒、訂票資訊放到哪一段：tip.at 指定；沒指定的放在第一段抵達這個地點的行程 */
+var TIPS_AT = {}, BOOK_AT = {};
+function firstLegFor(id){
+  for(var d = 1; d <= 3; d++){ var L = DAYS[d].legs; for(var i = 0; i < L.length; i++){ if(L[i].to === id || (L[i].extra || []).indexOf(id) >= 0) return L[i].id; } }
+  return null;
+}
+SPOTS.forEach(function(s){
+  var def = firstLegFor(s.id);
+  s.tips.forEach(function(t){ var at = t.at || def; if(!at) return; (TIPS_AT[at] = TIPS_AT[at] || []).push(t); });
+  var bat = s.bookAt || def;
+  if(s.book.length && bat){ (BOOK_AT[bat] = BOOK_AT[bat] || []).push({name:s.name, items:s.book}); }
+});
 
 /* ---------- helpers ---------- */
 function srcHtml(item){
   if(item.tbd) return ' <span class="tbd">待確認</span>';
-  if(!item.s || !S[item.s]) return "";
-  var x = S[item.s];
-  return ' <span class="src">（<a href="' + x.u + '" target="_blank" rel="noopener">' + esc(x.n) + '</a>）</span>';
+  var x = item.s && S[item.s]; if(!x) return "";
+  var name = x.u ? '<a href="' + x.u + '" target="_blank" rel="noopener">' + esc(x.n) + '</a>' : esc(x.n);
+  return ' <span class="src">（' + name + '，' + esc(x.d) + '）</span>';
 }
 // item.t 是本檔案自己寫的 HTML 文字（可含 <b>）
 function listHtml(arr){ return "<ul>" + arr.map(function(i){ return "<li>" + i.t + srcHtml(i) + "</li>"; }).join("") + "</ul>"; }
-function srcLinks(keys){ return keys.map(function(k){ return '<a href="' + S[k].u + '" target="_blank" rel="noopener">' + esc(S[k].n) + '</a>'; }).join("、"); }
+function catHtml(arr){
+  return CATS.map(function(c){
+    var xs = arr.filter(function(t){ return (t.c || "景點看點") === c; });
+    return xs.length ? '<div class="tipcat"><h5>' + esc(c) + '</h5>' + listHtml(xs) + '</div>' : "";
+  }).join("");
+}
+function srcLinks(keys){ return keys.map(function(k){ var x = S[k]; return '<a href="' + x.u + '" target="_blank" rel="noopener">' + esc(x.n) + '</a>（' + esc(x.d) + '）'; }).join("、"); }
 function toMin(hhmm){ var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
 function toHHMM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; var h = Math.floor(min / 60), m = min % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function ll(id){ var s = SPOT_BY[id]; return s.lat + "," + s.lng; }
-function noticesFor(ids){ return NOTICES.filter(function(n){ return n.level === "warn" && n.affects.some(function(a){ return ids.indexOf(a) >= 0; }); }); }
+function fmtDate(d){ return d ? d.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1/$2/$3") : "未標日期"; }
 
-/* ---------- 最新公告（抽屜） ---------- */
-$("noticeList").innerHTML = NOTICES.map(function(n){
-  return '<div class="notice' + (n.level === "ok" ? " ok" : "") + '"><b>' + (n.level === "warn" ? "⚠ " : n.level === "info" ? "ⓘ " : "✓ ") + esc(n.title) + '</b>' +
-    '<div class="meta">期間：' + esc(n.period) + '　公告：' + esc(n.posted) + '</div>' +
-    '<div>' + n.body + '</div>' + (n.alt ? '<div><b>替代方案：</b>' + n.alt + '</div>' : '') +
+/* ---------- 最新公告（抽屜，由新到舊） ---------- */
+var NOTICES_SORTED = NOTICES.slice().sort(function(a, b){
+  if(!a.date && !b.date) return 0; if(!a.date) return 1; if(!b.date) return -1;
+  return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+});
+function noticeMeta(n){
+  return '<div class="meta">公告日期：<b>' + fmtDate(n.date) + '</b>｜生效期間：' + n.period + '｜發布：' + esc(n.by) + '</div>';
+}
+$("noticeList").innerHTML = NOTICES_SORTED.map(function(n){
+  return '<div class="notice' + (n.level === "warn" ? "" : " ok") + '"><b>' + (n.level === "warn" ? "⚠ " : n.level === "info" ? "ⓘ " : "✓ ") + esc(n.title) + '</b>' + noticeMeta(n) +
+    '<div class="impact">影響：' + n.impact + '</div>' + (n.body ? '<div>' + n.body + '</div>' : '') + (n.alt ? '<div><b>替代方案：</b>' + n.alt + '</div>' : '') +
     (n.src.length ? '<div class="src">來源：' + srcLinks(n.src) + '</div>' : '') + '</div>';
 }).join("");
+$("commonList").innerHTML = '<div class="card">' + catHtml(COMMON) + '</div>';
+function noticesFor(ids){ return NOTICES_SORTED.filter(function(n){ return n.level === "warn" && n.affects.some(function(a){ return ids.indexOf(a) >= 0; }); }); }
 
-/* ---------- 固定時間（照行程寫死，不做推算） ---------- */
+/* ---------- 固定時間（照行程寫死） ---------- */
 function computeDay(d){
   var D = DAYS[d], out = [], ready = toMin(D.start);
-  D.legs.forEach(function(leg){
-    var arrive = ready + leg.dur;
-    out.push({depart:ready, arrive:arrive, stay:leg.stay});
-    ready = arrive + leg.stay;
-  });
+  D.legs.forEach(function(leg){ var arrive = ready + leg.dur; out.push({depart:ready, arrive:arrive, stay:leg.stay}); ready = arrive + leg.stay; });
   return out;
 }
 
 /* ---------- 左邊清單 ---------- */
 var currentDay = 1, selected = 0;
-function legWarns(leg){
-  var ids = [leg.to].concat(leg.extra || []);
-  if(leg.mode === "drive" && ids.indexOf("drive1") < 0 && ids.indexOf("drive3") < 0) ids.push("drive3");
-  return noticesFor(ids);
-}
+function legWarns(leg){ return noticesFor([leg.to].concat(leg.extra || [])); }
 function renderList(){
   var D = DAYS[currentDay], c = computeDay(currentDay);
   $("dayTitle").textContent = D.date + "｜" + D.title;
+  $("dayCommon").innerHTML = D.common && D.common.length ? '<details class="daycommon"><summary>今日共同提醒（' + D.common.length + '）</summary>' + catHtml(D.common) + '<div class="small">三天都適用的提醒在「☰ 更多 → 全程共同提醒」。</div></details>' : "";
   $("items").innerHTML = D.legs.map(function(leg, i){
     var r = c[i], A = SPOT_BY[leg.from], B = SPOT_BY[leg.to], warns = legWarns(leg), isSel = i === selected;
     var head = '<button type="button" class="head" data-sel="' + i + '" aria-expanded="' + isSel + '">' +
@@ -743,19 +787,23 @@ function renderList(){
     var body = "";
     if(isSel){
       body += '<div class="detail">';
-      body += '<h4>怎麼前往</h4><div><span class="mode ' + leg.mode + '">' + MODE_TXT[leg.mode] + '</span>' + esc(A.name) + ' → ' + esc(B.name) + '，約 ' + leg.dur + ' 分鐘（預估）</div>';
-      if(leg.rail) body += '<div class="railnote">' + leg.rail + '</div>';
+      body += '<h4>怎麼前往</h4><div class="railnote"><span class="mode ' + leg.mode + '">' + MODE_TXT[leg.mode] + '</span>' + leg.how + '</div>';
+      body += '<div class="small">班次：' + transTrip(leg) + '｜費用（4 人）：' + transFare(leg) + '｜要不要先買票：' + transBuy(leg) + '</div>';
+      if(leg.altMap) body += '<div><button type="button" class="linkbtn" data-altmap="1">🗺 ' + esc(leg.altMap.label) + '</button></div>';
       if(leg.note) body += '<div class="small">' + leg.note + '</div>';
       if(leg.stayNote) body += '<div class="small">在這裡：' + esc(leg.stayNote) + '</div>';
       warns.forEach(function(n){
-        body += '<div class="closure"><b class="t">⚠ ' + esc(n.title) + '</b><div class="small">期間：' + esc(n.period) + '　公告：' + esc(n.posted) + '</div><div>' + n.body + '</div>' +
+        body += '<div class="closure"><b class="t">⚠ ' + esc(n.title) + '</b>' + noticeMeta(n) + '<div>影響：' + n.impact + '</div>' +
           (n.alt ? '<div><b>替代方案：</b>' + n.alt + '</div>' : '') + '<div class="src">來源：' + srcLinks(n.src) + '</div></div>';
       });
-      [leg.to].concat(leg.extra || []).forEach(function(id, k){
+      var tips = TIPS_AT[leg.id] || [];
+      if(tips.length) body += '<details><summary>網友提醒（' + tips.length + '）</summary>' + catHtml(tips) + '</details>';
+      (BOOK_AT[leg.id] || []).forEach(function(b){ body += '<details><summary>訂票／預約：' + esc(b.name) + '（' + b.items.length + '）</summary>' + listHtml(b.items) + '</details>'; });
+      [leg.to].concat(leg.extra || []).forEach(function(id){
         var s = SPOT_BY[id]; if(!s) return;
-        var pre = k ? esc(s.name) + '：' : '';
-        if(s.tips.length) body += '<details><summary>' + pre + '網友提醒（' + s.tips.length + '）</summary>' + listHtml(s.tips) + '</details>';
-        if(s.book.length) body += '<details><summary>' + pre + '訂票／預約（' + s.book.length + '）</summary>' + listHtml(s.book) + '</details>';
+        if(s.shops) body += '<h4>推薦店家（週三有開）</h4>' + s.shops.map(function(sh){
+          return '<details><summary>' + esc(sh.name) + '</summary><ul><li>地址：' + esc(sh.addr) + '</li><li>營業：' + esc(sh.hours) + '</li><li>公休：' + esc(sh.off) + '</li><li>停車：' + sh.park + '</li></ul>' +
+            '<div class="small"><b>網友提醒</b></div>' + listHtml(sh.tips) + '</details>'; }).join("");
         if(s.link) body += '<div><a href="' + s.link + '" target="_blank" rel="noopener">在 Google Maps 開啟整條路線</a></div>';
       });
       body += '</div>';
@@ -765,17 +813,20 @@ function renderList(){
 }
 
 $("items").addEventListener("click", function(e){
+  if(e.target.closest("button[data-altmap]")){ showAltMap(); return; }
   var b = e.target.closest("button[data-sel]"); if(!b) return;
   selectLeg(parseInt(b.getAttribute("data-sel"), 10), true);
 });
+function setDay(d){
+  Array.prototype.forEach.call($("dayTabs").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-day") === String(d) ? "true" : "false"); });
+  currentDay = d;
+}
 $("dayTabs").addEventListener("click", function(e){
   var b = e.target.closest("button[data-day]"); if(!b) return;
-  Array.prototype.forEach.call($("dayTabs").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-  currentDay = parseInt(b.getAttribute("data-day"), 10);
+  setDay(parseInt(b.getAttribute("data-day"), 10));
   selectLeg(0, false);
   $("items").parentNode.scrollTop = 0;
 });
-
 function selectLeg(i, userClick){
   selected = i;
   renderList();
@@ -786,26 +837,40 @@ function selectLeg(i, userClick){
 
 /* ---------- 右邊地圖：Google Maps 免金鑰嵌入 ---------- */
 var frame = $("mapFrame");
+function dirUrl(from, to, flg){
+  return "https://maps.google.com/maps?saddr=" + encodeURIComponent(ll(from)) + "&daddr=" + encodeURIComponent(ll(to)) + "&dirflg=" + flg + "&hl=zh-TW&output=embed";
+}
 function embedUrl(leg){
   var B = SPOT_BY[leg.to];
   if(leg.mode === "rail") return "https://maps.google.com/maps?q=" + encodeURIComponent(B.lat + "," + B.lng) + "&z=15&hl=zh-TW&output=embed";
-  return "https://maps.google.com/maps?saddr=" + encodeURIComponent(ll(leg.from)) + "&daddr=" + encodeURIComponent(ll(leg.to)) +
-    "&dirflg=" + (leg.mode === "drive" ? "d" : "w") + "&hl=zh-TW&output=embed";
+  return dirUrl(leg.from, leg.to, leg.mode === "walk" ? "w" : "d");
 }
+function setFrame(url){ if(frame.getAttribute("src") !== url) frame.setAttribute("src", url); }
 function showLeg(){
   var leg = DAYS[currentDay].legs[selected]; if(!leg) return;
   var A = SPOT_BY[leg.from], B = SPOT_BY[leg.to];
-  var url = embedUrl(leg);
-  if(frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+  setFrame(embedUrl(leg));
   $("dirTitle").textContent = (leg.mode === "rail" ? "搭乘說明：" : "路線：") + A.name + " → " + B.name;
-  if(leg.mode === "rail"){
-    $("dirBody").innerHTML = '<div class="railnote">' + leg.rail + '</div><p class="small">小火車路線 Google 查不到，地圖顯示下車站「' + esc(B.name) + '」的位置。</p>';
-  }else{
-    $("dirBody").innerHTML = '<p class="small">地圖上是 Google 的' + (leg.mode === "drive" ? "開車" : "步行") + '路線與時間。' +
-      (leg.mode === "walk" ? "園區步道 Google 不一定有資料，可能繞車道，請以現場指標為準。" : "Google 的時間是依目前路況，不是當天的。") +
-      '</p>';
-  }
+  var tail = "";
+  if(leg.mode === "rail") tail = "小火車路線 Google 查不到，地圖顯示下車站「" + esc(B.name) + "」的位置。";
+  else if(leg.mode === "walk") tail = "地圖是 Google 步行路線；園區步道 Google 不一定有資料，可能繞車道，以現場指標為準。";
+  else if(leg.mode === "ebus") tail = "地圖是 Google 的車道路線（遊園車走祝山林道）。";
+  else if(leg.mode === "bus") tail = "地圖是 Google 的開車路線，公車走台18線，路線相近。";
+  else tail = "地圖是 Google 的開車路線，時間依目前路況，不是當天的。";
+  $("dirBody").innerHTML = '<div class="railnote">' + leg.how + '</div><p class="small">' + tail + '</p>' +
+    (leg.altMap ? '<p><button type="button" class="linkbtn" data-altmap="1">🗺 ' + esc(leg.altMap.label) + '</button></p>' : '');
 }
+function showAltMap(){
+  var leg = DAYS[currentDay].legs[selected]; if(!leg || !leg.altMap) return;
+  var m = leg.altMap; showPane("map");
+  setFrame(dirUrl(m.from, m.to, m.mode));
+  $("dirTitle").textContent = "步行參考：" + SPOT_BY[m.from].name + " → " + SPOT_BY[m.to].name;
+  $("dirBody").innerHTML = '<p class="small">Google 步行：約 1 小時 3 分、3.5 公里，走祝山林道（觀日步道封閉中）。<b>夜間不建議步行</b>，理由見「1/18 晚上去祝山看星星」的提醒。</p><p><button type="button" class="linkbtn" id="backLeg">回到遊園車路線</button></p>';
+}
+$("dirBody").addEventListener("click", function(e){
+  if(e.target.closest("button[data-altmap]")) showAltMap();
+  else if(e.target.closest("#backLeg")) showLeg();
+});
 
 /* ---------- 更多 抽屜 ---------- */
 var more = $("more"), overlay = $("moreOverlay");
@@ -817,17 +882,20 @@ overlay.addEventListener("click", closeMore);
 
 /* ---------- 待辦 ---------- */
 var TODOS = [
- {id:"hotel",   when:"現在",            t:"訂萬國別館 1/18、1/19 兩晚（兩間雙人或一間四人），同時問：停車、住宿車輛進出收費、提早寄放行李、退房時間、有沒有代訂觀星。"},
- {id:"brother", when:"現在",            t:"和哥哥確認：1/18 幾點從清水／沙鹿出發；1/20 幾點到萬國別館接人；油錢過路費怎麼分。提醒他台18線 70.1K 平日 07–17 時有施工管制。"},
- {id:"star",    when:"現在",            t:"查「星遊阿里山」觀星營各梯次日期與名額，以及 1/19 晚上有沒有可參加的觀星導覽。"},
- {id:"student", when:"出發前",          t:"確認誰有學生證，有的人帶著（門票學生票 100 元）。"},
- {id:"acct",    when:"1/4 前",          t:"先在林鐵網訂系統確認可以登入、知道付款方式，四人身分證字號準備好。"},
- {id:"zhaoping",when:"1/4（一）06:00", t:"（選擇性）訂 1/18 沼平線。"},
- {id:"zhushan", when:"1/5（二）06:00", t:"<b>搶 1/19 祝山線（阿里山→祝山，去回程）4 張</b>；同時可訂 1/19 神木線。訂完立刻付款。"},
- {id:"pickup",  when:"付款後",          t:"到 7-11 ibon 或林鐵車站領紙本車票（支線沒有電子票）。"},
- {id:"weather", when:"1/11–1/17",      t:"每天看氣象署低溫特報、台18線路況、林業保育署步道公告（巨木群棧道、觀日步道、塔山步道）。"},
- {id:"chain",   when:"1/15 前後",       t:"若有寒流：和哥哥討論雪鏈或改期。"},
- {id:"notice",  when:"1/18 16:30",      t:"查隔天祝山線發車時間，設鬧鐘。"}
+ {id:"hotel",   when:"現在",                t:"訂萬國別館 1/18、1/19 兩晚（兩間雙人或一間四人），同時問：門前能否臨停下車、提早寄放行李、退房時間、Day 3 能否送行李到轉運站。"},
+ {id:"brother", when:"現在",                t:"和哥哥確認：1/18 幾點從清水／沙鹿出發；<b>1/20 約 14:10 到臺鐵嘉義站接人</b>（公車可能晚 20–30 分）；油錢過路費怎麼分。"},
+ {id:"ebus",    when:"現在",                t:"打 0800-263-520 問遊園車<b>祝山觀星專線 1/18（一）19:00</b>：怎麼預約、350 元含不含去回、天候取消能不能改 1/19。"},
+ {id:"student", when:"出發前",              t:"確認誰有學生證，有的人帶著（門票學生票 100 元）。"},
+ {id:"bus",     when:"12/22（二）00:00",   t:"<b>預約 1/20 台灣好行 7322 11:40 阿里山轉運站 → 臺鐵嘉義站 4 個座位</b>（搭乘日前 29 天開放），截圖 QR Code。"},
+ {id:"acct",    when:"1/4 前",              t:"先在林鐵網訂系統確認可以登入、知道付款方式，四人身分證字號準備好。"},
+ {id:"zhaoping",when:"1/4（一）06:00",     t:"訂 1/18 沼平線 13:00 4 張。"},
+ {id:"zhushan", when:"1/5（二）06:00",     t:"<b>搶 1/19 祝山線（去回程）4 張</b>＋神木線 14:00 4 張。訂完立刻付款。"},
+ {id:"pickup",  when:"付款後",              t:"到 7-11 ibon 或林鐵車站領紙本車票（支線沒有電子票），也可以 1/18 中午在阿里山車站領。"},
+ {id:"weather", when:"1/11–1/17",          t:"每天看氣象署低溫特報、台18線路況、林鐵處最新消息、嘉義分署步道公告。"},
+ {id:"chain",   when:"1/15 前後",           t:"若有寒流：和哥哥討論雪鏈或改期。"},
+ {id:"notice",  when:"1/18 16:30",          t:"查隔天祝山線發車時間，設鬧鐘。"},
+ {id:"starbuy", when:"1/18 17:30–18:50",    t:"在遊客中心站（旅館旁）買觀星專線票。"},
+ {id:"qr",      when:"1/20 11:30 前",       t:"到阿里山轉運站出示 7322 QR Code 報到。"}
 ];
 var TODO_KEY = "alishan2027_todo_v1";
 var todoState = {};
@@ -848,9 +916,10 @@ $("todoReset").addEventListener("click", function(){ todoState = {}; sdel(TODO_K
 renderTodo();
 
 /* ---------- 右欄分頁 ---------- */
+var PANES = ["map","trans","tickets","pack"];
 function showPane(name){
   Array.prototype.forEach.call($("rTabs").querySelectorAll("button"), function(b){ b.setAttribute("aria-selected", b.getAttribute("data-pane") === name ? "true" : "false"); });
-  ["map","tickets","pack"].forEach(function(n){ $("pane-" + n).hidden = n !== name; });
+  PANES.forEach(function(n){ $("pane-" + n).hidden = n !== name; });
 }
 $("rTabs").addEventListener("click", function(e){ var b = e.target.closest("button[data-pane]"); if(b) showPane(b.getAttribute("data-pane")); });
 document.addEventListener("click", function(e){
@@ -858,28 +927,72 @@ document.addEventListener("click", function(e){
   closeMore(); showPane(b.getAttribute("data-goto"));
 });
 
+/* ---------- 🚌 交通 ---------- */
+function transTrip(l){ return l.trip || (l.mode === "walk" ? "步行約 " + l.dur + " 分" : "—"); }
+function transFare(l){ return l.fare || (l.mode === "walk" ? "0" : "—"); }
+function transBuy(l){ return l.buy || "不用"; }
+function renderTrans(){
+  var DOW = {1:"1/18（一）", 2:"1/19（二）", 3:"1/20（三）"};
+  $("transBody").innerHTML = [1,2,3].map(function(d){
+    var c = computeDay(d);
+    return DAYS[d].legs.map(function(l, i){
+      return '<tr class="m-' + l.mode + '" data-jump="' + d + ':' + i + '" tabindex="0"><td>' + DOW[d] + '</td><td class="num">' + toHHMM(c[i].depart) + '–' + toHHMM(c[i].arrive) + '</td>' +
+        '<td>' + esc(SPOT_BY[l.from].name) + '</td><td>' + esc(SPOT_BY[l.to].name) + '</td>' +
+        '<td><span class="mode ' + l.mode + '">' + MODE_TXT[l.mode] + '</span>' + (l.line ? esc(l.line) : '') + '</td>' +
+        '<td>' + transTrip(l) + '</td><td class="num">' + transFare(l) + '</td><td>' + transBuy(l) + '</td></tr>';
+    }).join("");
+  }).join("");
+  $("transInfo").innerHTML =
+    '<div class="card"><h4>林鐵支線小火車（目前公告班表：2024/7/6 起適用；2027/1 班表<span class="tbd">待確認</span>）</h4><ul class="tight">' +
+    '<li><b>沼平線</b>（阿里山 ↔ 沼平，6 分）：阿里山發 09:00、09:30、10:00、10:30、11:00、11:30、13:00、13:30、14:00、14:30、15:10、15:40；沼平發 09:20–11:50 每 30 分、13:20、13:50、14:20、15:00、15:30、16:00。週三掛檜木車廂。</li>' +
+    '<li><b>神木線</b>（阿里山 ↔ 神木，7 分）：阿里山發 09:40、10:10、10:40、11:10、11:40、13:10、13:40、14:10、14:40、15:20、15:50；神木發 10:00、10:30、11:00、11:30、12:00、13:30、14:00、14:30、15:10、15:40、16:10。</li>' +
+    '<li><b>祝山線</b>（阿里山 → 祝山，約 25 分）：每天依日出，前一天 16:30 公告；2026/12/12 為 05:40 開、回程末班 07:30。<b>晚上沒有班次。</b></li>' +
+    '<li>票價：祝山線全票 150／半票 75；沼平、神木線全票 100／半票 50。網訂前 14 日 06:00 起，要領紙本票。</li></ul>' +
+    '<p class="src">來源：' + srcLinks(["railTT","rail","railHome"]) + '</p></div>' +
+    '<div class="card"><h4>電動遊園車（10 輛電動中巴，每日 08:00–17:00）</h4><ul class="tight">' +
+    '<li>站點：候車總站、沼平站、旅客服務中心站（萬國別館旁）、香林服務區站、水山療癒步道站。</li>' +
+    '<li><b>沼平線／香林線</b>：全票單程 70、去回 120（半票 35／60）；網友說沒有固定班次、機動發車（2021 資料）。</li>' +
+    '<li><b>祝山日間線</b>：遊客中心站或沼平站往祝山 09:00、11:00、13:00、15:00；祝山返回 09:30、11:30、13:30、15:30、16:30。祝山車站全票單程 150、去回 300；水山療癒步道站單程 100。</li>' +
+    '<li><b>祝山觀星專線</b>：每日 19:00 發車、需預約、視天候；當日 17:30–18:50 遊客中心站購票；350 元（需持去回套票）。</li>' +
+    '<li>一日暢遊票 450（優惠 300，不含觀星專線，用到隔日 12:00）。未滿 6 歲免費。客服 0800-263-520。</li>' +
+    '<li>這次只在 Day 1 晚上搭觀星專線；Day 2 走累了可改搭沼平／香林線，或錯過祝山線回程時搭 09:30 祝山日間線。</li></ul>' +
+    '<p class="src">來源：' + srcLinks(["ebus","ebusBlog"]) + '</p></div>' +
+    '<div class="card"><h4>台灣好行 7322（只有 Day 3）</h4><ul class="tight">' +
+    '<li>阿里山轉運站 → 臺鐵嘉義站：09:10 7322A（不同路線，不搭）、<b>11:40 7322 → 14:10</b>、12:40 7322C → 15:10。不停高鐵嘉義站。</li>' +
+    '<li>電子票證 214、現金 244；29 天前 00:00 開放預約，發車前 10 分鐘 QR Code 報到。</li></ul>' +
+    '<p class="src">來源：' + srcLinks(["tw7322","picnic"]) + '</p></div>' +
+    '<div class="card"><h4>步行參考（Google 實測）</h4><ul class="tight">' +
+    '<li>萬國別館 → 沼平：約 27 分、1.6 公里。</li><li>萬國別館 → 祝山車站：約 1 小時 3 分、3.5 公里（祝山林道，夜間不建議）。</li>' +
+    '<li>其他步行時間是依步道長度預估，清單上會標「預估」。</li></ul>' +
+    '<p class="src">來源：' + srcLinks(["gmapWalk"]) + '</p></div>';
+}
+$("transBody").addEventListener("click", function(e){
+  var tr = e.target.closest("tr[data-jump]"); if(!tr) return;
+  var p = tr.getAttribute("data-jump").split(":");
+  setDay(parseInt(p[0], 10)); showPane("map"); selectLeg(parseInt(p[1], 10), true);
+});
+renderTrans();
+
 /* ---------- 要買的票 ---------- */
-var RAIL_BUY = '<a href="https://afrts.forest.gov.tw/" target="_blank" rel="noopener">林鐵網路訂票</a>（或嘉義、奮起湖等站、阿里山站現場）';
-var PAPER = "要：林鐵車站（帶證件正本＋預約號）或 7-11 ibon（每張 10 元）";
+var RAIL_BUY = '<a href="https://afrts.forest.gov.tw/" target="_blank" rel="noopener">林鐵網路訂票</a>（或阿里山站現場）';
+var PAPER = "要：林鐵車站（證件正本＋預約號）或 7-11 ibon（每張 10 元）";
 var TICKETS = [
  {id:"hotel", name:"萬國別館住宿（兩晚）", day:"1/18、1/19 晚", qty:"兩間雙人房或一間四人房", unit:"雙人房約 2,400／晚（網友 2025/11）", min:8000, max:14000, est:true,
   where:"打電話或訂房網站（訂房管道<span class=\"tbd\">待確認</span>）", when:"<b>現在就訂</b>", paper:"不用"},
- {id:"park", name:"森林遊樂區門票", day:"1/18 進園", qty:"4", unit:"本國籍 200；有學生證可買學生票 100", min:400, max:800, est:false,
+ {id:"park", name:"森林遊樂區門票", day:"1/18 進園", qty:"4", unit:"本國籍 200；有學生證 100", min:400, max:800, est:false,
   where:'遊樂區收費口現場（<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">票價</a>）', when:"當天現場", paper:"不用（現場拿票）"},
- {id:"parking", name:"自用車停車費（遊樂區）", day:"1/18、1/20", qty:"1–2 次", unit:"小客車 100／次", min:100, max:200, est:true,
-  where:"遊樂區收費口現場；住宿旅客、只送人是否收費<span class=\"tbd\">待確認</span>", when:"當天現場", paper:"不用"},
+ {id:"zhaoping", name:"沼平線 13:00", day:"1/18 下午", qty:"4", unit:"100", min:400, max:400, est:false,
+  where:RAIL_BUY, when:"1/4（一）06:00", paper:PAPER},
+ {id:"ebusStar", name:"遊園車 祝山觀星專線 19:00", day:"1/18 晚", qty:"4", unit:"350（頁面寫「需持去回套票」，是否另加去回 300 <span class=\"tbd\">待確認</span>）", min:1400, max:2600, est:true,
+  where:"先打 0800-263-520 預約；當天在遊客中心站（萬國別館旁）付款", when:"<b>現在就問</b>；當天 17:30–18:50 買票", paper:"現場拿票"},
  {id:"zhushan", name:"祝山線（去＋回）", day:"1/19 清晨", qty:"4 × 去回", unit:"150／趟", min:1200, max:1200, est:false,
   where:RAIL_BUY, when:"<b>1/5（二）06:00</b>", paper:PAPER},
- {id:"zhaoping", name:"沼平線（選擇性）", day:"1/18", qty:"4", unit:"100", min:0, max:400, est:false,
-  where:RAIL_BUY, when:"1/4（一）06:00", paper:PAPER},
- {id:"shenmu", name:"神木線（選擇性）", day:"1/19", qty:"4", unit:"100", min:0, max:400, est:false,
+ {id:"shenmu", name:"神木線 14:00", day:"1/19 下午", qty:"4", unit:"100", min:400, max:400, est:false,
   where:RAIL_BUY, when:"1/5（二）06:00", paper:PAPER},
- {id:"ibon", name:"ibon 取票手續費", day:"取票時", qty:"8–16 張", unit:"10／張", min:80, max:160, est:true,
-  where:"7-11 ibon（在車站取票不用）", when:"付款後、搭車前", paper:"—"},
- {id:"star", name:"觀星導覽", day:"1/19 晚", qty:"4", unit:"<span class=\"tbd\">待確認</span>（唯一查到的觀星營是兩天一夜、每人 3,300）", min:0, max:0, est:true,
-  where:'<a href="https://n.yam.com/Article/20261204301625" target="_blank" rel="noopener">星遊阿里山（報導）</a>，或問萬國別館', when:"觀星營 2026/12/5 起已開放報名", paper:"待確認"},
- {id:"fqh", name:"奮起湖停車費", day:"1/20", qty:"約 2.5 小時", unit:"每半小時 20", min:100, max:120, est:true,
-  where:"第一／第二停車場繳費機（現金、電子支付）", when:"當天現場", paper:"不用"}
+ {id:"ibon", name:"ibon 取票手續費", day:"取票時", qty:"16 張", unit:"10／張（在林鐵車站取票免費）", min:0, max:160, est:true,
+  where:"7-11 ibon", when:"付款後、搭車前", paper:"—"},
+ {id:"bus7322", name:"台灣好行 7322（阿里山轉運站→臺鐵嘉義站）", day:"1/20 11:40", qty:"4", unit:"電子票證 214／現金 244", min:856, max:976, est:true,
+  where:'台灣好行阿里山線線上預約（<a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0008" target="_blank" rel="noopener">台灣好行</a>；網友說 FamiPort 已停止劃位）；沒預約可現場候補，上車刷卡或投現金', when:"<b>2026/12/22（二）00:00</b>（搭乘日前 29 天）", paper:"不用；發車前 10 分鐘出示 QR Code 報到，前 5 分鐘未報到釋出座位"}
 ];
 var TIX_KEY = "alishan2027_tix_v1", tixState = {};
 try{ tixState = JSON.parse(sget(TIX_KEY) || "{}") || {}; }catch(e){ tixState = {}; }
@@ -888,11 +1001,11 @@ function renderTix(){
   var lo = 0, hi = 0, done = 0;
   $("tixBody").innerHTML = TICKETS.map(function(t){
     lo += t.min; hi += t.max; var c = !!tixState[t.id]; if(c) done++;
-    var total = (t.max === 0 && t.est) ? '<span class="tbd">待確認</span>' : money(t.min, t.max) + (t.est ? ' <span class="est">估算</span>' : '');
+    var total = money(t.min, t.max) + (t.est ? ' <span class="est">估算</span>' : '');
     return '<tr class="' + (c ? "done" : "") + '"><td><input type="checkbox" data-tix="' + t.id + '"' + (c ? " checked" : "") + ' aria-label="' + esc(t.name) + ' 已買"></td>' +
       '<td class="name"><b>' + esc(t.name) + '</b></td><td>' + esc(t.day) + '</td><td>' + esc(t.qty) + '</td><td>' + t.unit + '</td><td class="num">' + total + '</td>' +
       '<td>' + t.where + '</td><td>' + t.when + '</td><td>' + t.paper + '</td></tr>';
-  }).join("") + '<tr><td></td><td colspan="4"><b>總計（不含觀星）</b><br><span class="small">每人約 ' + money(Math.round(lo/4), Math.round(hi/4)) + '</span></td><td class="num"><b>' + money(lo, hi) + '</b> <span class="est">含估算</span></td><td colspan="3" class="small">住宿、停車、ibon 手續費、奮起湖停車是估算；小火車以全票計，學生或優待票價待確認。</td></tr>';
+  }).join("") + '<tr><td></td><td colspan="4"><b>總計</b><br><span class="small">每人約 ' + money(Math.round(lo/4), Math.round(hi/4)) + '</span></td><td class="num"><b>' + money(lo, hi) + '</b> <span class="est">含估算</span></td><td colspan="3" class="small">住宿、觀星專線、ibon 手續費、7322 是估算或待確認；小火車以全票計，學生或優待票價待確認。</td></tr>';
   $("tixCount").textContent = "已買 " + done + "／" + TICKETS.length + " 項。";
 }
 $("tixBody").addEventListener("change", function(e){
@@ -903,12 +1016,12 @@ renderTix();
 
 /* ---------- 要帶的東西 ---------- */
 var PACK = [
- {cat:"保暖", hot:true, note:"山上清晨可能 0°C 以下，看日出要在戶外等 30 分鐘以上", items:["羽絨外套","防風外層（風衣、雨衣都可）","毛帽（要能蓋住耳朵）","手套（可滑手機的更好）","暖暖包（每人每天 2–3 個，貼式＋手握式）","圍巾或脖圍","發熱衣","刷毛褲或內搭褲","厚襪子＋備用一雙"]},
- {cat:"證件", items:["身分證（買本國籍票、領車票要用）","學生證（有就帶，可買學生票）","健保卡","祝山線紙本車票、訂票預約號","現金（山上部分店家只收現金）","悠遊卡／一卡通"]},
- {cat:"健行", items:["防滑好走的鞋（木棧道、步道會濕滑）","輕便雨衣或折傘","頭燈或手電筒（清晨看日出）","保溫瓶、水壺","小點心","小背包"]},
+ {cat:"保暖", hot:true, note:"山上清晨可能 0°C 以下，看日出、晚上觀星都要在戶外待 1 小時以上", items:["羽絨外套","防風外層（風衣、雨衣都可）","毛帽（要能蓋住耳朵）","手套（可滑手機的更好）","暖暖包（每人每天 2–3 個，貼式＋手握式）","圍巾或脖圍","發熱衣","刷毛褲或內搭褲","厚襪子＋備用一雙"]},
+ {cat:"證件", items:["身分證（買本國籍票、領車票要用）","學生證（有就帶，可買學生票）","健保卡","支線小火車紙本車票、訂票預約號","7322 預約 QR Code（截圖存手機）","現金（山上部分店家只收現金）","悠遊卡／一卡通（7322 刷卡較便宜）"]},
+ {cat:"健行", items:["防滑好走的鞋（木棧道、步道會濕滑）","輕便雨衣或折傘","紅光頭燈（觀星用；沒有就用紅色玻璃紙包手電筒）","一般頭燈或手電筒（清晨看日出）","保溫瓶、水壺","小點心（Day 3 公車上也要）","小背包"]},
  {cat:"電子", items:["行動電源（低溫很耗電）","充電線、充電頭","手機離線地圖（步道內可能沒訊號）"]},
- {cat:"藥品", items:["暈車藥（上下山彎很多）","個人常備藥","護唇膏、乳液（山上乾冷）","OK 繃"]},
- {cat:"其他", items:["塑膠袋（濕衣服、垃圾）","面紙、濕紙巾","換洗衣物（兩晚）","盥洗用品"]}
+ {cat:"藥品", items:["暈車藥（台18線、7322 公車彎很多）","個人常備藥","護唇膏、乳液（山上乾冷）","OK 繃"]},
+ {cat:"其他", items:["塑膠袋（濕衣服、垃圾）","面紙、濕紙巾","換洗衣物（兩晚）","盥洗用品","耳塞（旅館隔音普通）"]}
 ];
 var PACK_KEY = "alishan2027_pack_v1", packState = {};
 try{ packState = JSON.parse(sget(PACK_KEY) || "{}") || {}; }catch(e){ packState = {}; }
