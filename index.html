@@ -47,9 +47,30 @@ header.top{flex:none}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:40% 60%}
 .listcol{overflow-y:auto;border-right:1px solid var(--line);padding:10px 14px 40px}
 .mapcol{display:flex;flex-direction:column;min-height:0}
+.rtabs{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card);flex:none;overflow-x:auto}
+.rtabs button{font-size:.88rem;padding:5px 12px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);white-space:nowrap}
+.rtabs button[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.scrollpane{overflow:auto;padding:12px 16px 30px;display:block}
+.scrollpane h2{font-size:1.1rem;margin:.2em 0 .4em}
+table.tix{border-collapse:collapse;width:100%;min-width:940px;font-size:.85rem}
+table.tix td,table.tix th{overflow-wrap:normal;word-break:normal}
+table.tix td.name{min-width:8em}
+table.tix th{white-space:nowrap}
+table.tix th,table.tix td{text-align:left;vertical-align:top;padding:6px 5px;border-bottom:1px solid var(--line)}
+table.tix tr.done td{color:var(--muted)}
+table.tix tr.done td.name{text-decoration:line-through}
+table.tix tfoot td{font-weight:700;border-top:2px solid var(--line)}
+table.tix input{width:18px;height:18px}
+.est{font-size:.72rem;color:var(--todo);font-weight:600;white-space:nowrap}
+.pack-cat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.pack-cat h3{font-size:.95rem;margin:.2em 0}
+.pack-cat.hot{border:2px solid var(--danger);background:var(--danger-soft)}
+.pack-cat.hot .hot-note{color:var(--danger);font-weight:700}
+.pack-cat label{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.pack-cat input{margin-top:4px;width:17px;height:17px;flex:none}
+.pack-cat label.done span{text-decoration:line-through;color:var(--muted)}
 #mapFrame{flex:1;min-height:0;width:100%;border:0;background:var(--card)}
-.navbtn{margin:8px 0}
-.navbtn .btn,.dirbody .btn{display:inline-block;text-decoration:none}
 .dirbox{border-top:1px solid var(--line);background:var(--card);max-height:38%;display:flex;flex-direction:column}
 .dirbox summary{padding:8px 14px;font-weight:600;cursor:pointer;font-size:.92rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dirbox summary .modes{margin-left:auto}
@@ -67,6 +88,7 @@ header.top{flex:none}
   .mapcol{order:-1;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
   .dirbox summary{padding:6px 12px}
   #mapFrame{flex:none;height:40vh}
+  .scrollpane{max-height:62vh}
   .dirbox{max-height:none}
   .dirbody{max-height:22vh}
   .listcol{border-right:0;overflow:visible}
@@ -95,6 +117,8 @@ ol.items{list-style:none;padding:0;margin:0}
 .detail{padding:0 12px 12px 12px;border-top:1px dashed var(--line);font-size:.9rem}
 .detail h4{font-size:.88rem;margin:10px 0 3px}
 .detail ul{margin:.2em 0;padding-left:1.2em}
+.detail details{margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.detail summary{cursor:pointer;font-weight:700;font-size:.88rem;padding:2px 0}
 .detail li{margin:.15em 0}
 .railnote{background:var(--accent-soft);border-radius:6px;padding:6px 10px;margin:6px 0}
 .closure{background:var(--danger-soft);border-left:4px solid var(--danger);border-radius:6px;padding:6px 10px;margin:8px 0}
@@ -153,12 +177,31 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
     <p class="small">時間照行程排定，車程與步行時間是預估；小火車依當日公告。點任一項，右邊地圖會顯示 Google 的路線。座標來自 OpenStreetMap。</p>
   </section>
 
-  <section class="mapcol" aria-label="地圖">
-    <iframe id="mapFrame" title="Google 地圖路線" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-    <details class="dirbox" id="dirBox" open>
-      <summary><span id="dirTitle">路線</span></summary>
-      <div class="dirbody" id="dirBody"></div>
-    </details>
+  <section class="mapcol" aria-label="地圖、票券與行李">
+    <div class="rtabs" id="rTabs" role="tablist">
+      <button type="button" role="tab" data-pane="map" aria-selected="true">🗺 地圖</button>
+      <button type="button" role="tab" data-pane="tickets" aria-selected="false">🎫 要買的票</button>
+      <button type="button" role="tab" data-pane="pack" aria-selected="false">🎒 要帶的東西</button>
+    </div>
+    <div class="pane" id="pane-map" role="tabpanel">
+      <iframe id="mapFrame" title="Google 地圖路線" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <details class="dirbox" id="dirBox" open>
+        <summary><span id="dirTitle">路線</span></summary>
+        <div class="dirbody" id="dirBody"></div>
+      </details>
+    </div>
+    <div class="pane scrollpane" id="pane-tickets" role="tabpanel" hidden>
+      <h2>🎫 要買的票（四人）</h2>
+      <p class="small">勾選存在這台瀏覽器。金額標「估算」的是依網路資料推估或還沒確認；查詢日期 2026/12/12。</p>
+      <div class="scroll"><table class="tix"><thead><tr><th></th><th>票種</th><th>哪一天用</th><th>張數</th><th>單價</th><th class="num">合計</th><th>去哪裡買／訂</th><th>什麼時候開賣</th><th>取紙本票？</th></tr></thead><tbody id="tixBody"></tbody></table></div>
+      <p class="small" id="tixCount"></p>
+      <p class="small">另外自備：三天餐飲每人約 1,200–1,800、伴手禮每人約 300–600（原草稿估算）；哥哥的油錢、過路費大家自己討論。原本的台鐵、公車費用已刪除。</p>
+    </div>
+    <div class="pane scrollpane" id="pane-pack" role="tabpanel" hidden>
+      <h2>🎒 要帶的東西</h2>
+      <p class="small">勾選存在這台瀏覽器。<span id="packCount"></span> <button type="button" class="linkbtn" id="packReset">清除勾選</button></p>
+      <div id="packList"></div>
+    </div>
   </section>
 </div>
 
@@ -166,7 +209,7 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
 <div class="overlay" id="moreOverlay" hidden></div>
 <aside class="drawer" id="more" hidden aria-label="更多資訊">
   <div class="drawer-head"><b>更多資訊</b><button type="button" class="btn ghost" id="closeMore">關閉 ✕</button></div>
-  <nav><a href="#notices">最新公告</a><a href="#todo">搶票／待辦</a><a href="#tips">提醒事項</a><a href="#driver">給哥哥</a><a href="#budget">預算</a><a href="#pack">打包</a><a href="#links">官方連結</a></nav>
+  <nav><a href="#notices">最新公告</a><a href="#todo">搶票／待辦</a><a href="#tips">提醒事項</a><a href="#driver">給哥哥</a><a href="#budget">預算／打包</a><a href="#links">官方連結</a></nav>
   <p class="small">資料查詢日期：2026/12/11–12/12。標示 <span class="tbd">待確認</span> 的是查不到官方資訊或 2027 年尚未公布。</p>
 
   <h2 id="notices">最新公告：整修／封閉／管制</h2>
@@ -309,39 +352,10 @@ ul.tight{padding-left:1.2em;margin:.3em 0}
 <p class="src">來源：<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">台灣山林悠遊網</a>、<a href="https://cars.tvbs.com.tw/life/168897" target="_blank" rel="noopener">TVBS 公路局結冰提醒</a>、<a href="https://www.tripool.app/articles/chiayi-alishan-weather" target="_blank" rel="noopener">tripool</a></p>
 </div>
 
-<!-- ============ 預算 ============ -->
-<h2 id="budget">預算（四人，估算）</h2>
-<div class="card scroll">
-<table>
-<tr><th>項目</th><th>計算方式</th><th class="num">四人合計</th></tr>
-<tr><td>萬國別館兩晚</td><td>兩間雙人房：網友 2025/11 住過雙人房每晚 2,400 元含早，× 2 間 × 2 晚 ≈ 9,600；四人房價格<span class="tbd">待確認</span>。抓 8,000–14,000 估算</td><td class="num">8,000–14,000</td></tr>
-<tr><td>森林遊樂區門票</td><td>本國籍 200；有學生證 100</td><td class="num">400–800</td></tr>
-<tr><td>停車費</td><td>小客車 100／次；住宿與送人的收費方式待確認，抓 1–3 次</td><td class="num">100–300</td></tr>
-<tr><td>祝山線來回</td><td>150 × 2 × 4（學生／優待票價待確認）</td><td class="num">1,200</td></tr>
-<tr><td>沼平線、神木線</td><td>100 × 4 × 各一趟（可走路省下）</td><td class="num">0–800</td></tr>
-<tr><td>三天餐飲、點心</td><td>每人 1,200–1,800（原草稿估算）</td><td class="num">4,800–7,200</td></tr>
-<tr><td>觀星導覽</td><td>依報到的活動；<span class="tbd">待確認</span></td><td class="num">待確認</td></tr>
-<tr><td>奮起湖停車</td><td>約 2.5 小時 × 每半小時 20</td><td class="num">約 100</td></tr>
-<tr><td>伴手禮與其他</td><td>每人 300–600</td><td class="num">1,200–2,400</td></tr>
-<tr><td>哥哥的油錢、過路費</td><td>兩天各一趟來回，大家自己討論</td><td class="num">另計</td></tr>
-<tr><th>合計（不含觀星、油錢）</th><th></th><th class="num">約 15,800–26,800<br><small>每人約 3,950–6,700</small></th></tr>
-</table>
-<p class="small">都是估算，房價以訂房時為準。原本的台鐵、公車費用已刪除（改哥哥接送）。</p>
-</div>
-
-<!-- ============ 打包 ============ -->
-<h2 id="pack">打包清單</h2>
-<div class="note"><b>保暖最重要</b>：1 月清晨可能接近 0°C 以下，看日出要站在戶外等 30 分鐘以上。羽絨外套、毛帽（要能蓋住耳朵）、手套、暖暖包，一樣都不能少。</div>
-<div class="cols">
-<div class="card"><h3>保暖（必帶）</h3><ul class="tight">
-<li><b>羽絨外套</b>＋防風外層</li><li><b>毛帽</b>（蓋耳朵）、圍巾或脖圍</li><li><b>手套</b>（可滑手機的更好）</li><li><b>暖暖包</b>（每人每天 2–3 個，貼式＋手握式）</li><li>發熱衣、刷毛褲或內搭褲</li><li>厚襪子、多一雙備用</li></ul></div>
-<div class="card"><h3>證件與票</h3><ul class="tight">
-<li>身分證（買本國籍票、領票用）</li><li><b>學生證</b>（有就帶，可買學生票）</li><li>健保卡</li><li>祝山線紙本票、訂票預約號</li><li>少量現金、悠遊卡／一卡通</li></ul></div>
-<div class="card"><h3>走路</h3><ul class="tight">
-<li>防滑好走的鞋（步道、木棧道會濕滑）</li><li>輕便雨衣或傘</li><li>頭燈或手電筒（清晨看日出）</li><li>水壺、保溫瓶、小點心</li><li>小背包</li></ul></div>
-<div class="card"><h3>其他</h3><ul class="tight">
-<li><b>暈車藥</b>（上下山都會彎）</li><li>個人藥品、護唇膏、乳液（山上乾冷）</li><li>行動電源、充電線（低溫很耗電）</li><li>塑膠袋（濕衣、垃圾）</li></ul></div>
-</div>
+<!-- ============ 預算／打包：移到右欄分頁 ============ -->
+<h2 id="budget">預算與打包清單</h2>
+<div class="card"><p>要買的票（含金額、開賣時間、總計）和要帶的東西，已經移到右欄分頁：</p>
+<p><button type="button" class="btn" data-goto="tickets">🎫 看要買的票</button> <button type="button" class="btn ghost" data-goto="pack">🎒 看要帶的東西</button></p></div>
 
 <!-- ============ 官方連結 ============ -->
 <h2 id="links">官方連結</h2>
@@ -688,9 +702,6 @@ function srcLinks(keys){ return keys.map(function(k){ return '<a href="' + S[k].
 function toMin(hhmm){ var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
 function toHHMM(min){ min = ((Math.round(min) % 1440) + 1440) % 1440; var h = Math.floor(min / 60), m = min % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function ll(id){ var s = SPOT_BY[id]; return s.lat + "," + s.lng; }
-function navLink(from, to, mode){
-  return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(ll(from)) + "&destination=" + encodeURIComponent(ll(to)) + "&travelmode=" + (mode === "drive" ? "driving" : "walking");
-}
 function noticesFor(ids){ return NOTICES.filter(function(n){ return n.level === "warn" && n.affects.some(function(a){ return ids.indexOf(a) >= 0; }); }); }
 
 /* ---------- 最新公告（抽屜） ---------- */
@@ -732,7 +743,6 @@ function renderList(){
     var body = "";
     if(isSel){
       body += '<div class="detail">';
-      body += '<p class="navbtn"><a class="btn" href="' + navLink(leg.from, leg.to, leg.mode) + '" target="_blank" rel="noopener">📍 在 Google Maps 開啟導航' + (leg.mode === "rail" ? "（步行替代）" : "") + '</a></p>';
       body += '<h4>怎麼前往</h4><div><span class="mode ' + leg.mode + '">' + MODE_TXT[leg.mode] + '</span>' + esc(A.name) + ' → ' + esc(B.name) + '，約 ' + leg.dur + ' 分鐘（預估）</div>';
       if(leg.rail) body += '<div class="railnote">' + leg.rail + '</div>';
       if(leg.note) body += '<div class="small">' + leg.note + '</div>';
@@ -743,8 +753,9 @@ function renderList(){
       });
       [leg.to].concat(leg.extra || []).forEach(function(id, k){
         var s = SPOT_BY[id]; if(!s) return;
-        if(s.tips.length) body += '<h4>' + (k ? esc(s.name) + '：' : '') + '網友提醒</h4>' + listHtml(s.tips);
-        if(s.book.length) body += '<h4>' + (k ? esc(s.name) + '：' : '') + '訂票／預約</h4>' + listHtml(s.book);
+        var pre = k ? esc(s.name) + '：' : '';
+        if(s.tips.length) body += '<details><summary>' + pre + '網友提醒（' + s.tips.length + '）</summary>' + listHtml(s.tips) + '</details>';
+        if(s.book.length) body += '<details><summary>' + pre + '訂票／預約（' + s.book.length + '）</summary>' + listHtml(s.book) + '</details>';
         if(s.link) body += '<div><a href="' + s.link + '" target="_blank" rel="noopener">在 Google Maps 開啟整條路線</a></div>';
       });
       body += '</div>';
@@ -787,13 +798,12 @@ function showLeg(){
   var url = embedUrl(leg);
   if(frame.getAttribute("src") !== url) frame.setAttribute("src", url);
   $("dirTitle").textContent = (leg.mode === "rail" ? "搭乘說明：" : "路線：") + A.name + " → " + B.name;
-  var nav = '<a class="btn" href="' + navLink(leg.from, leg.to, leg.mode) + '" target="_blank" rel="noopener">📍 在 Google Maps 開啟導航' + (leg.mode === "rail" ? "（步行替代）" : "") + '</a>';
   if(leg.mode === "rail"){
-    $("dirBody").innerHTML = '<div class="railnote">' + leg.rail + '</div><p class="small">小火車路線 Google 查不到，地圖顯示下車站「' + esc(B.name) + '」的位置。</p><p>' + nav + '</p>';
+    $("dirBody").innerHTML = '<div class="railnote">' + leg.rail + '</div><p class="small">小火車路線 Google 查不到，地圖顯示下車站「' + esc(B.name) + '」的位置。</p>';
   }else{
     $("dirBody").innerHTML = '<p class="small">地圖上是 Google 的' + (leg.mode === "drive" ? "開車" : "步行") + '路線與時間。' +
       (leg.mode === "walk" ? "園區步道 Google 不一定有資料，可能繞車道，請以現場指標為準。" : "Google 的時間是依目前路況，不是當天的。") +
-      '逐步指引請按下面按鈕，手機會直接開 Google Maps App。</p><p>' + nav + '</p>';
+      '</p>';
   }
 }
 
@@ -836,6 +846,87 @@ $("todoList").addEventListener("change", function(e){
 });
 $("todoReset").addEventListener("click", function(){ todoState = {}; sdel(TODO_KEY); renderTodo(); });
 renderTodo();
+
+/* ---------- 右欄分頁 ---------- */
+function showPane(name){
+  Array.prototype.forEach.call($("rTabs").querySelectorAll("button"), function(b){ b.setAttribute("aria-selected", b.getAttribute("data-pane") === name ? "true" : "false"); });
+  ["map","tickets","pack"].forEach(function(n){ $("pane-" + n).hidden = n !== name; });
+}
+$("rTabs").addEventListener("click", function(e){ var b = e.target.closest("button[data-pane]"); if(b) showPane(b.getAttribute("data-pane")); });
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button[data-goto]"); if(!b) return;
+  closeMore(); showPane(b.getAttribute("data-goto"));
+});
+
+/* ---------- 要買的票 ---------- */
+var RAIL_BUY = '<a href="https://afrts.forest.gov.tw/" target="_blank" rel="noopener">林鐵網路訂票</a>（或嘉義、奮起湖等站、阿里山站現場）';
+var PAPER = "要：林鐵車站（帶證件正本＋預約號）或 7-11 ibon（每張 10 元）";
+var TICKETS = [
+ {id:"hotel", name:"萬國別館住宿（兩晚）", day:"1/18、1/19 晚", qty:"兩間雙人房或一間四人房", unit:"雙人房約 2,400／晚（網友 2025/11）", min:8000, max:14000, est:true,
+  where:"打電話或訂房網站（訂房管道<span class=\"tbd\">待確認</span>）", when:"<b>現在就訂</b>", paper:"不用"},
+ {id:"park", name:"森林遊樂區門票", day:"1/18 進園", qty:"4", unit:"本國籍 200；有學生證可買學生票 100", min:400, max:800, est:false,
+  where:'遊樂區收費口現場（<a href="https://recreation.forest.gov.tw/Forest/RA?typ_id=0500001" target="_blank" rel="noopener">票價</a>）', when:"當天現場", paper:"不用（現場拿票）"},
+ {id:"parking", name:"自用車停車費（遊樂區）", day:"1/18、1/20", qty:"1–2 次", unit:"小客車 100／次", min:100, max:200, est:true,
+  where:"遊樂區收費口現場；住宿旅客、只送人是否收費<span class=\"tbd\">待確認</span>", when:"當天現場", paper:"不用"},
+ {id:"zhushan", name:"祝山線（去＋回）", day:"1/19 清晨", qty:"4 × 去回", unit:"150／趟", min:1200, max:1200, est:false,
+  where:RAIL_BUY, when:"<b>1/5（二）06:00</b>", paper:PAPER},
+ {id:"zhaoping", name:"沼平線（選擇性）", day:"1/18", qty:"4", unit:"100", min:0, max:400, est:false,
+  where:RAIL_BUY, when:"1/4（一）06:00", paper:PAPER},
+ {id:"shenmu", name:"神木線（選擇性）", day:"1/19", qty:"4", unit:"100", min:0, max:400, est:false,
+  where:RAIL_BUY, when:"1/5（二）06:00", paper:PAPER},
+ {id:"ibon", name:"ibon 取票手續費", day:"取票時", qty:"8–16 張", unit:"10／張", min:80, max:160, est:true,
+  where:"7-11 ibon（在車站取票不用）", when:"付款後、搭車前", paper:"—"},
+ {id:"star", name:"觀星導覽", day:"1/19 晚", qty:"4", unit:"<span class=\"tbd\">待確認</span>（唯一查到的觀星營是兩天一夜、每人 3,300）", min:0, max:0, est:true,
+  where:'<a href="https://n.yam.com/Article/20261204301625" target="_blank" rel="noopener">星遊阿里山（報導）</a>，或問萬國別館', when:"觀星營 2026/12/5 起已開放報名", paper:"待確認"},
+ {id:"fqh", name:"奮起湖停車費", day:"1/20", qty:"約 2.5 小時", unit:"每半小時 20", min:100, max:120, est:true,
+  where:"第一／第二停車場繳費機（現金、電子支付）", when:"當天現場", paper:"不用"}
+];
+var TIX_KEY = "alishan2027_tix_v1", tixState = {};
+try{ tixState = JSON.parse(sget(TIX_KEY) || "{}") || {}; }catch(e){ tixState = {}; }
+function money(a, b){ function f(n){ return n.toLocaleString("en-US"); } return a === b ? f(a) : f(a) + "–" + f(b); }
+function renderTix(){
+  var lo = 0, hi = 0, done = 0;
+  $("tixBody").innerHTML = TICKETS.map(function(t){
+    lo += t.min; hi += t.max; var c = !!tixState[t.id]; if(c) done++;
+    var total = (t.max === 0 && t.est) ? '<span class="tbd">待確認</span>' : money(t.min, t.max) + (t.est ? ' <span class="est">估算</span>' : '');
+    return '<tr class="' + (c ? "done" : "") + '"><td><input type="checkbox" data-tix="' + t.id + '"' + (c ? " checked" : "") + ' aria-label="' + esc(t.name) + ' 已買"></td>' +
+      '<td class="name"><b>' + esc(t.name) + '</b></td><td>' + esc(t.day) + '</td><td>' + esc(t.qty) + '</td><td>' + t.unit + '</td><td class="num">' + total + '</td>' +
+      '<td>' + t.where + '</td><td>' + t.when + '</td><td>' + t.paper + '</td></tr>';
+  }).join("") + '<tr><td></td><td colspan="4"><b>總計（不含觀星）</b><br><span class="small">每人約 ' + money(Math.round(lo/4), Math.round(hi/4)) + '</span></td><td class="num"><b>' + money(lo, hi) + '</b> <span class="est">含估算</span></td><td colspan="3" class="small">住宿、停車、ibon 手續費、奮起湖停車是估算；小火車以全票計，學生或優待票價待確認。</td></tr>';
+  $("tixCount").textContent = "已買 " + done + "／" + TICKETS.length + " 項。";
+}
+$("tixBody").addEventListener("change", function(e){
+  var id = e.target.getAttribute("data-tix"); if(!id) return;
+  tixState[id] = e.target.checked; sset(TIX_KEY, JSON.stringify(tixState)); renderTix();
+});
+renderTix();
+
+/* ---------- 要帶的東西 ---------- */
+var PACK = [
+ {cat:"保暖", hot:true, note:"山上清晨可能 0°C 以下，看日出要在戶外等 30 分鐘以上", items:["羽絨外套","防風外層（風衣、雨衣都可）","毛帽（要能蓋住耳朵）","手套（可滑手機的更好）","暖暖包（每人每天 2–3 個，貼式＋手握式）","圍巾或脖圍","發熱衣","刷毛褲或內搭褲","厚襪子＋備用一雙"]},
+ {cat:"證件", items:["身分證（買本國籍票、領車票要用）","學生證（有就帶，可買學生票）","健保卡","祝山線紙本車票、訂票預約號","現金（山上部分店家只收現金）","悠遊卡／一卡通"]},
+ {cat:"健行", items:["防滑好走的鞋（木棧道、步道會濕滑）","輕便雨衣或折傘","頭燈或手電筒（清晨看日出）","保溫瓶、水壺","小點心","小背包"]},
+ {cat:"電子", items:["行動電源（低溫很耗電）","充電線、充電頭","手機離線地圖（步道內可能沒訊號）"]},
+ {cat:"藥品", items:["暈車藥（上下山彎很多）","個人常備藥","護唇膏、乳液（山上乾冷）","OK 繃"]},
+ {cat:"其他", items:["塑膠袋（濕衣服、垃圾）","面紙、濕紙巾","換洗衣物（兩晚）","盥洗用品"]}
+];
+var PACK_KEY = "alishan2027_pack_v1", packState = {};
+try{ packState = JSON.parse(sget(PACK_KEY) || "{}") || {}; }catch(e){ packState = {}; }
+function renderPack(){
+  var n = 0, d = 0;
+  $("packList").innerHTML = PACK.map(function(c, ci){
+    return '<div class="pack-cat' + (c.hot ? " hot" : "") + '"><h3>' + (c.hot ? "🔥 " : "") + esc(c.cat) + '</h3>' + (c.note ? '<p class="hot-note">⚠ ' + esc(c.note) + '</p>' : '') +
+      c.items.map(function(it, ii){ var id = ci + "-" + ii, on = !!packState[id]; n++; if(on) d++;
+        return '<label class="' + (on ? "done" : "") + '"><input type="checkbox" data-pack="' + id + '"' + (on ? " checked" : "") + '><span>' + esc(it) + '</span></label>'; }).join("") + '</div>';
+  }).join("");
+  $("packCount").textContent = "已準備 " + d + "／" + n + "。";
+}
+$("packList").addEventListener("change", function(e){
+  var id = e.target.getAttribute("data-pack"); if(!id) return;
+  packState[id] = e.target.checked; sset(PACK_KEY, JSON.stringify(packState)); renderPack();
+});
+$("packReset").addEventListener("click", function(){ packState = {}; sdel(PACK_KEY); renderPack(); });
+renderPack();
 
 /* ---------- 啟動：Day 1、第一項已選取 ---------- */
 try{ if(window.matchMedia && window.matchMedia("(max-width:860px)").matches) $("dirBox").open = false; }catch(e){}
